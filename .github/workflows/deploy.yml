@@ -14,6 +14,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # Nur was die App braucht, landet auf dem Server.
+      - name: Dateien zusammenstellen
+        run: |
+          mkdir _site
+          cp index.html service-worker.js manifest.webmanifest _site/
+          cp -r assets _site/
 
       - name: lftp installieren
         run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
@@ -31,9 +40,7 @@ jobs:
             set net:timeout 20;
             set net:max-retries 2;
             open --env-password -u \"$FTP_USER\" \"$FTP_SERVER\";
-            mirror --reverse --verbose --no-perms \
-              --exclude-glob .git* \
-              --exclude-glob .github/ \
-              --exclude-glob README.md \
-              ./ ./
+            rm -r -f .git .github;
+            rm -f .gitignore;
+            mirror --reverse --verbose --no-perms _site/ ./
           "
