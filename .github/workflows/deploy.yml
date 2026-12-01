@@ -15,16 +15,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Upload per FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USER }}
-          password: ${{ secrets.FTP_PASS }}
-          protocol: ftps
-          log-level: verbose
-          server-dir: ./
-          exclude: |
-            **/.git*
-            **/.git*/**
-            README.md
+      - name: lftp installieren
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Upload per FTPS
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASS }}
+        run: |
+          lftp -c "
+            set ftp:ssl-force true;
+            set ftp:ssl-protect-data true;
+            set ssl:verify-certificate yes;
+            set net:timeout 20;
+            set net:max-retries 2;
+            open --env-password -u \"$FTP_USER\" \"$FTP_SERVER\";
+            mirror --reverse --verbose --no-perms \
+              --exclude-glob .git* \
+              --exclude-glob .github/ \
+              --exclude-glob README.md \
+              ./ ./
+          "
