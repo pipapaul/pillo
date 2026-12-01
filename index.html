@@ -1,0 +1,2926 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#FFF4D6" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0C0C24" media="(prefers-color-scheme: dark)" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Pillo" />
+<meta name="description" content="Tagesplan für deine Supplemente. Lokal gespeichert, offline nutzbar." />
+<title>Pillo</title>
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" href="./assets/favicon.png" />
+<link rel="apple-touch-icon" href="./assets/icon-192.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700;800&family=Press+Start+2P&display=swap" />
+<style>
+/* ================================================================
+   Pillo 4 — Bold Mode
+   Sprite-Logik: alles hat eine Kontur, harte Schatten statt Weichzeichner,
+   volle Farben statt Tönungen, gestufte Timings statt Kurven.
+   ================================================================ */
+
+:root {
+  --paper:  #FFF4D6;
+  --panel:  #FFFFFF;
+  --ink:    #12102B;
+  --line:   #12102B;
+  --muted:  #4A4468;
+  --shade:  #12102B;
+  --field:  #FFFFFF;
+  --tint:   20%;
+  --grid:   rgba(18, 16, 43, .07);
+
+  --c-red:    #E01824;  --on-red:    #FFFFFF;
+  --c-orange: #F87800;  --on-orange: #12102B;
+  --c-yellow: #FBBF00;  --on-yellow: #12102B;
+  --c-green:  #00A844;  --on-green:  #12102B;
+  --c-teal:   #00A8C8;  --on-teal:   #12102B;
+  --c-blue:   #0058F8;  --on-blue:   #FFFFFF;
+  --c-violet: #8B2BE2;  --on-violet: #FFFFFF;
+
+  --now:    #FF2E88;  --on-now: #12102B;
+  --go:     #00A844;
+  --warn:   #F87800;
+  --act:    #0058F8;
+  --danger: #E01824;
+
+  --sans:  "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --pixel: "Press Start 2P", ui-monospace, "Courier New", monospace;
+
+  --gutter: 1rem;
+  --rail: 5rem;
+
+  /* Formgebende Token. Der Riso-Stil überschreibt sie weiter unten. */
+  --bw: 3px;
+  --sprite-bw: 2px;
+  --stroke: var(--ink);
+  --hair: 2px dashed var(--grid);
+  --r: 0;
+  --sh1: 3px 3px 0 var(--shade);
+  --sh2: 4px 4px 0 var(--shade);
+  --sh3: 6px 6px 0 var(--shade);
+  --press: translate(3px, 3px);
+
+  --item-h: 4.25rem;
+  --check: 3.25rem;
+  --box: 2.75rem;
+  --dot-w: 1.625rem;
+  --dot-h: .875rem;
+  --meter-h: 1rem;
+  --mark: .5rem;
+  --mark-r: 0;
+  --name-size: 1.0625rem;
+  --name-weight: 800;
+  --case: uppercase;
+
+  --chip-mix: 100%;
+  --fill-mix: 100%;
+
+  --stage-w: min(56vw, 18rem);
+  --stage-bw: 5px;
+  --stage-sh: 10px 10px 0 var(--shade);
+  --stage-flash: .16;
+}
+
+/* Dunkelvariante. Zweimal notiert, weil die Systemvorgabe und die
+   manuelle Wahl unterschiedliche Selektoren brauchen. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0C0C24;
+    --panel: #191A44;
+    --ink:   #FFFFFF;
+    --line:  #FFFFFF;
+    --muted: #B9B6E8;
+    --shade: #000018;
+    --field: #191A44;
+    --tint:  26%;
+    --grid:  rgba(255, 255, 255, .07);
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0C0C24;
+  --panel: #191A44;
+  --ink:   #FFFFFF;
+  --line:  #FFFFFF;
+  --muted: #B9B6E8;
+  --shade: #000018;
+  --field: #191A44;
+  --tint:  26%;
+  --grid:  rgba(255, 255, 255, .07);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 16px 16px;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  overscroll-behavior-y: none;
+}
+
+button, input, select { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; }
+
+:focus-visible { outline: 3px solid var(--act); outline-offset: 3px; }
+
+.shell { width: min(100%, 32rem); margin: 0 auto; }
+
+.px {
+  font-family: var(--pixel);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+/* ---------- Kopf ---------- */
+
+.bar {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--paper);
+  padding: max(.625rem, env(safe-area-inset-top)) var(--gutter) .5rem;
+  border-bottom: var(--bw) solid var(--line);
+}
+
+.bar-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.brand { display: flex; align-items: center; gap: .5rem; min-width: 0; }
+.bar-tools { display: flex; align-items: center; gap: .375rem; }
+
+.wordmark {
+  font-family: var(--pixel); font-size: .625rem; text-transform: uppercase;
+  color: var(--ink);
+}
+
+.icon-btn {
+  width: 2.75rem; height: 2.75rem; margin-right: -.5rem;
+  display: grid; place-items: center; color: var(--ink);
+}
+.icon-btn svg { width: 1.375rem; height: 1.375rem; }
+
+.modes {
+  display: flex; gap: 0;
+  border: var(--bw) solid var(--line); border-radius: 0;
+  box-shadow: var(--sh1);
+  background: var(--panel);
+}
+.modes button {
+  font-family: var(--pixel); font-size: .5rem; text-transform: uppercase;
+  padding: .625rem .5rem; min-height: 2.25rem; color: var(--ink);
+}
+.modes button + button { border-left: var(--bw) solid var(--line); }
+.modes button[aria-pressed="true"] { background: var(--act); color: #FFFFFF; }
+
+.datebar { display: flex; align-items: center; gap: .25rem; margin-top: .5rem; }
+
+.step {
+  width: 2.5rem; height: 2.75rem; margin-inline: -.375rem;
+  display: grid; place-items: center; color: var(--ink);
+}
+.step svg { width: 1.25rem; height: 1.25rem; }
+.step:disabled { opacity: .3; }
+
+.date { flex: 1; min-width: 0; }
+.date-day {
+  display: block; font-size: 1.5rem; font-weight: 800;
+  letter-spacing: -.03em; line-height: 1.05; text-transform: uppercase;
+}
+.date-num {
+  display: block; font-family: var(--pixel); font-size: .5rem;
+  color: var(--muted); margin-top: .25rem;
+}
+
+.jump {
+  font-family: var(--pixel); font-size: .5rem; text-transform: uppercase;
+  border: var(--bw) solid var(--line); box-shadow: var(--sh1);
+  background: var(--c-yellow); color: var(--on-yellow);
+  padding: .5rem .5rem; white-space: nowrap;
+}
+.jump:active { transform: var(--press); box-shadow: var(--sh0, none); }
+
+/* ---------- Fortschrittsleiste ---------- */
+
+.meter { margin-top: .625rem; }
+.meter-row {
+  display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+  font-family: var(--pixel); font-size: .5rem; text-transform: uppercase;
+  color: var(--muted);
+}
+.meter-count { color: var(--ink); }
+
+.meter-track {
+  margin-top: .375rem; height: var(--meter-h);
+  display: flex; align-items: stretch; gap: 3px;
+  border: var(--bw) solid var(--line); background: var(--panel);
+  padding: 3px;
+}
+.meter-track[data-mode="bar"] { display: block; }
+.seg-bar { display: block; height: 100%; background: var(--go); }
+.seg-mark { flex: 1 1 0; background: var(--grid); }
+.seg-mark[data-taken] { background: var(--c); box-shadow: inset 0 0 0 1px var(--stroke); }
+.seg-mark[data-new] { animation: seg-drop .3s steps(3, end); }
+
+@keyframes seg-drop {
+  0%  { transform: translateY(-1rem) scaleY(1.6); }
+  55% { transform: translateY(0) scaleY(1.6); }
+  80% { transform: translateY(0) scaleY(.6); }
+}
+
+/* ---------- 30-Tage-Streifen ---------- */
+
+.strip-wrap { padding: 1rem var(--gutter) 0; }
+.strip-label {
+  font-family: var(--pixel); font-size: .5rem; text-transform: uppercase;
+  color: var(--muted); margin-bottom: .5rem;
+}
+.strip {
+  display: flex; gap: 2px; align-items: flex-end; height: 2.5rem;
+  border: var(--bw) solid var(--line); background: var(--panel); padding: 3px;
+}
+.strip button { flex: 1 1 0; height: 100%; display: flex; align-items: flex-end; position: relative; padding: 0; }
+.strip .bar-track { width: 100%; height: 100%; background: var(--grid); position: relative; }
+.strip .bar-fill { position: absolute; inset: auto 0 0 0; background: var(--c-yellow); }
+.strip button[data-full] .bar-fill { background: var(--go); }
+.strip button[data-none] .bar-track { background: none; }
+.strip button[data-selected] .bar-track { box-shadow: inset 0 0 0 2px var(--ink); }
+.strip button[data-today] .bar-track { box-shadow: inset 0 0 0 2px var(--now); }
+
+/* ---------- Tagesansicht ---------- */
+
+main { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
+
+.preview-note {
+  margin: 1rem var(--gutter) -.5rem;
+  font-family: var(--pixel); font-size: .5rem; text-transform: uppercase;
+  color: var(--muted);
+}
+
+.day {
+  margin: 1.25rem var(--gutter) 0;
+  border: var(--bw) solid var(--line);
+  box-shadow: var(--sh3);
+  background: var(--panel);
+}
+
+.slot { display: grid; grid-template-columns: var(--rail) 1fr; }
+.slot + .slot { border-top: var(--bw) solid var(--line); }
+
+.slot-time { padding: .875rem 0 .875rem .625rem; }
+.slot-time span {
+  display: inline-block;
+  font-family: var(--pixel); font-size: .625rem;
+  background: color-mix(in srgb, var(--dp, var(--c-yellow)) var(--chip-mix), var(--panel));
+  color: var(--chip-fg, var(--on-dp, var(--ink)));
+  border: var(--sprite-bw) solid var(--line); border-radius: var(--r);
+  box-shadow: var(--sh1);
+  padding: .375rem .3125rem;
+}
+.slot.is-past .slot-time span { opacity: .5; box-shadow: none; transform: translate(2px, 2px); }
+
+.slot-items { border-left: var(--bw) solid var(--line); }
+
+.item {
+  display: grid;
+  grid-template-columns: 1.75rem 1fr 3.25rem;
+  align-items: center; gap: .625rem;
+  min-height: var(--item-h);
+  padding: .625rem .625rem .625rem .75rem;
+  position: relative;
+}
+.item + .item { border-top: var(--hair); }
+
+.item[data-taken="true"] {
+  background: color-mix(in srgb, var(--c) var(--tint), var(--panel));
+  box-shadow: inset 8px 0 0 var(--c), inset 11px 0 0 var(--line);
+}
+
+.item-name {
+  font-size: var(--name-size); font-weight: var(--name-weight); letter-spacing: -.02em;
+  line-height: 1.2; overflow-wrap: anywhere; text-transform: var(--case);
+}
+.item-meta { font-size: .8125rem; font-weight: 600; color: var(--muted); margin-top: .1875rem; }
+.item[data-taken="true"] .item-meta { opacity: .75; }
+
+.tag {
+  display: inline-block; vertical-align: .125rem;
+  font-family: var(--pixel); font-size: .5rem;
+  background: color-mix(in srgb, var(--now) var(--chip-mix), var(--panel));
+  color: var(--chip-fg, var(--on-now));
+  border: var(--sprite-bw) solid var(--line); border-radius: var(--r);
+  padding: .25rem .3125rem; margin-left: .375rem;
+  animation: tag-blink 1s steps(1, end) infinite;
+}
+.tag.ghost { background: none; color: var(--muted); animation: none; }
+@keyframes tag-blink { 50% { background: var(--c-yellow); } }
+
+/* ---------- Kapsel ---------- */
+
+.dot-slot { position: relative; width: 1.75rem; height: 1.75rem; display: grid; place-items: center; }
+.dot {
+  width: var(--dot-w); height: var(--dot-h);
+  transform: rotate(-20deg);
+  border: var(--sprite-bw) solid var(--stroke); border-radius: 999px;
+  background: linear-gradient(90deg, var(--c, var(--muted)) 0 50%, var(--dot-b, var(--panel)) 50% 100%);
+  position: relative;
+}
+.dot::after {
+  content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px;
+  width: 2px; background: var(--stroke); transform: translateX(-1px);
+}
+.item[data-taken="true"] .dot { opacity: .8; }
+
+/* ---------- Virus als Kontrollkästchen ---------- */
+
+.check {
+  justify-self: end; width: var(--check); height: var(--check);
+  display: grid; place-items: center; color: var(--ink);
+}
+.check .box {
+  width: var(--box); height: var(--box); border-radius: var(--r);
+  border: var(--bw) solid var(--line);
+  box-shadow: var(--sh2);
+  background: var(--panel);
+  display: grid; place-items: center; position: relative;
+  transition: none;
+}
+.check:active .box { transform: var(--press); box-shadow: var(--sh0, none); }
+
+.virus-wrap { display: block; line-height: 0; }
+.virus { display: block; width: 1.75rem; height: 1.75rem; }
+.virus .body { fill: var(--c, var(--c-red)); stroke: var(--ink); stroke-width: 1.6; }
+.virus .white { fill: var(--panel); stroke: var(--ink); stroke-width: 1.2; }
+.virus .pupil { fill: var(--ink); }
+.virus .mouth { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; }
+
+.tick { display: none; width: var(--tick-size, 1.75rem); height: var(--tick-size, 1.75rem); color: var(--tick-fg, var(--on-c, var(--ink))); }
+.tick svg { display: block; }
+.tick svg { width: 100%; height: 100%; }
+
+.check[aria-checked="true"] .box {
+  background: color-mix(in srgb, var(--c, var(--go)) var(--fill-mix), var(--panel));
+  border-color: var(--tick-border, var(--line));
+}
+.check[aria-checked="true"] .virus-wrap { display: none; }
+.check[aria-checked="true"] .tick { display: block; }
+
+.check[aria-disabled="true"] .box { border-style: dashed; box-shadow: none; opacity: .55; }
+
+/* Viren wippen, solange sie da sind. */
+.check[aria-checked="false"] .virus-wrap { animation: virus-bob .7s steps(2, end) infinite; }
+@keyframes virus-bob {
+  0%, 49%  { transform: translateY(-2px) rotate(-3deg); }
+  50%, 100% { transform: translateY(2px) rotate(3deg); }
+}
+
+/* ---------- Jetzt-Marke ---------- */
+
+.now { display: grid; grid-template-columns: var(--rail) 1fr; align-items: center; }
+.now-time {
+  justify-self: start; margin-left: .625rem;
+  font-family: var(--pixel); font-size: .5rem;
+  background: var(--now); color: var(--on-now);
+  border: 2px solid var(--line);
+  padding: .3125rem .3125rem;
+  animation: now-blink 1.1s steps(1, end) infinite;
+}
+@keyframes now-blink { 50% { background: var(--c-yellow); } }
+.now-line {
+  height: 8px;
+  background: repeating-linear-gradient(90deg, var(--now) 0 8px, var(--panel) 8px 16px);
+  border-top: 2px solid var(--line); border-bottom: 2px solid var(--line);
+}
+
+/* ---------- Leerzustand ---------- */
+
+.empty {
+  margin: 1.25rem var(--gutter);
+  border: var(--bw) solid var(--line);
+  box-shadow: var(--sh3);
+  background: var(--panel);
+  padding: 1.25rem;
+}
+.empty h2 { margin: 0 0 .5rem; font-size: 1rem; font-weight: 800; text-transform: uppercase; }
+.empty p { margin: 0; color: var(--muted); font-size: .9375rem; }
+
+/* ---------- Belohnung ---------- */
+
+.item[data-anim="clear"]  .dot { animation: cap-clear  .52s steps(1, end); }
+.item[data-anim="drop"]   .dot { animation: cap-drop   .46s ease-in; }
+.item[data-anim="spin"]   .dot { animation: cap-spin   .48s steps(4, end); }
+.item[data-anim="flip"]   .dot { animation: cap-flip   .44s steps(6, end); }
+.item[data-anim="jitter"] .dot { animation: cap-jitter .5s  steps(1, end); }
+
+@keyframes cap-clear {
+  0%, 20%, 40% { transform: rotate(-20deg) scale(1); }
+  10%, 30%     { transform: rotate(-20deg) scale(1.6); filter: brightness(2); }
+  55%          { transform: rotate(-20deg) scale(1.9); filter: brightness(2.4); }
+  56%, 72%     { transform: rotate(-20deg) scale(0); }
+  73%          { transform: rotate(-20deg) scale(1.5); }
+  100%         { transform: rotate(-20deg) scale(1); }
+}
+@keyframes cap-drop {
+  0%   { transform: translateY(-2.25rem) rotate(-20deg) scale(.8, 1.5); }
+  55%  { transform: translateY(0) rotate(-20deg) scale(1.6, .4); }
+  72%  { transform: translateY(-.5rem) rotate(-20deg) scale(.9, 1.25); }
+  100% { transform: translateY(0) rotate(-20deg) scale(1); }
+}
+@keyframes cap-spin {
+  from { transform: rotate(-20deg) scale(1.35); }
+  to   { transform: rotate(340deg) scale(1); }
+}
+@keyframes cap-flip {
+  from { transform: rotate(-20deg) rotateX(0deg) scale(1.2); }
+  to   { transform: rotate(-20deg) rotateX(720deg) scale(1); }
+}
+@keyframes cap-jitter {
+  0%, 100%      { transform: rotate(-20deg) translate(0, 0) scale(1); }
+  8%, 24%, 40%  { transform: rotate(-20deg) translate(-5px, 2px) scale(1.25); }
+  16%, 32%, 48% { transform: rotate(-20deg) translate(5px, -2px) scale(1.25); }
+  62%           { transform: rotate(-20deg) scale(1.8); filter: brightness(2.2); }
+  76%           { transform: rotate(-20deg) scale(.8); }
+}
+
+/* Pixelfunken: echte Quadrate, keine Rundung. */
+.pop {
+  position: absolute; left: 50%; top: 50%;
+  width: 6px; height: 6px; margin: -3px 0 0 -3px;
+  background: var(--c, var(--ink));
+  box-shadow: 0 0 0 1px var(--stroke);
+  pointer-events: none; z-index: 3;
+  animation: pop .42s steps(4, end) forwards;
+}
+.pop.go { background: var(--go); }
+@keyframes pop {
+  from { transform: translate(0, 0) scale(1.6); opacity: 1; }
+  to   { transform: translate(var(--dx, 0), var(--dy, 0)) scale(.4); opacity: 0; }
+}
+
+/* Zeilenblitz beim Abhaken. */
+.item.is-wipe::before {
+  content: ""; position: absolute; inset: 0; z-index: 2;
+  background: var(--c);
+  transform-origin: right; transform: scaleX(0);
+  animation: row-wipe .4s steps(5, end) forwards;
+  pointer-events: none; mix-blend-mode: multiply;
+}
+@keyframes row-wipe {
+  0%   { transform: scaleX(0); opacity: .85; }
+  55%  { transform: scaleX(1); opacity: .85; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+
+/* Voller Zeitslot: der Uhrzeit-Chip blitzt. */
+.slot.is-chain .slot-time span { animation: chip-chain .16s steps(1, end) 6; }
+@keyframes chip-chain { 50% { background: var(--now); color: var(--on-now); } }
+
+/* Voller Tag: Kapsel im Kopf hüpft, Banner fällt ein, Bildschirm blitzt. */
+.mascot.is-cheer .mascot-svg { animation: mascot-hop .26s steps(1, end) 5; }
+@keyframes mascot-hop {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  35%      { transform: translateY(-7px) rotate(-8deg); }
+  70%      { transform: translateY(0) scale(1.15, .85); }
+}
+
+.flash {
+  position: fixed; inset: 0; z-index: 70; pointer-events: none;
+  background: var(--go); animation: flash .3s steps(3, end) forwards;
+}
+@keyframes flash { 0% { opacity: .55; } 100% { opacity: 0; } }
+
+.banner {
+  position: fixed; z-index: 71; left: 0; right: 0; top: 38%;
+  display: grid; place-items: center; pointer-events: none;
+}
+.banner span {
+  font-family: var(--pixel); font-size: .875rem; line-height: 1.6;
+  background: var(--c-yellow); color: var(--on-yellow);
+  border: var(--bw) solid var(--line);
+  box-shadow: var(--sh3);
+  padding: .875rem 1rem;
+  animation: banner-in .5s steps(4, end);
+}
+@keyframes banner-in {
+  0%   { transform: translateY(-2.5rem) scale(.6); }
+  60%  { transform: translateY(.5rem) scale(1.15); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+/* ---------- Nachzügler ---------- */
+
+.misses {
+  margin: 1.25rem var(--gutter) 0;
+  border: var(--bw) solid var(--line);
+  box-shadow: var(--sh3);
+  background: var(--panel);
+  border-top: 8px solid var(--warn);
+}
+
+.misses-head { padding: .875rem .875rem .5rem; }
+.misses-title {
+  display: inline-block;
+  font-family: var(--pixel); font-size: .625rem; text-transform: uppercase;
+  background: var(--warn); color: var(--on-orange);
+  border: var(--sprite-bw) solid var(--line); border-radius: var(--r);
+  padding: .375rem .4375rem;
+}
+.misses-sub { display: block; margin-top: .5rem; font-size: .875rem; color: var(--muted); }
+
+.miss {
+  display: grid; grid-template-columns: 1.75rem 1fr;
+  align-items: center; gap: .625rem;
+  padding: .75rem .875rem;
+  border-top: var(--hair);
+}
+.miss-name { font-size: 1rem; font-weight: var(--name-weight); text-transform: var(--case); line-height: 1.2; }
+.miss-when { font-size: .8125rem; color: var(--muted); margin-top: .125rem; }
+
+.miss-actions { grid-column: 1 / -1; display: flex; gap: .5rem; margin-top: .25rem; }
+.miss-actions .btn { flex: 1; }
+.btn.tiny { min-height: 2.75rem; padding: .625rem .75rem; font-size: .8125rem; }
+
+.tag.late { background: none; color: var(--muted); border: var(--sprite-bw) solid var(--line); }
+
+
+/* ---------- Bühne: die Belohnung groß und mittig über allem ---------- */
+
+.stage {
+  position: fixed; inset: 0; z-index: 65;
+  display: grid; place-items: center;
+  pointer-events: none; overflow: hidden;
+}
+.stage::before {
+  content: ""; position: absolute; inset: 0;
+  background: var(--c, var(--go));
+  opacity: 0;
+  animation: stage-flash .3s steps(2, end) forwards;
+}
+@keyframes stage-flash { 0% { opacity: var(--stage-flash, .16); } 100% { opacity: 0; } }
+
+.stage-cap { position: relative; display: grid; place-items: center; }
+
+.stage-dot {
+  display: block;
+  width: var(--stage-w); aspect-ratio: 26 / 14;
+  transform: rotate(-20deg);
+  border: var(--stage-bw) solid var(--ink); border-radius: 999px;
+  box-shadow: var(--stage-sh);
+  background: linear-gradient(90deg,
+    var(--c, var(--go)) 0 50%,
+    var(--dot-b, var(--panel)) 50% 100%);
+  position: relative;
+}
+.stage-dot::after {
+  content: ""; position: absolute; left: 50%; top: calc(var(--stage-bw) * -1); bottom: calc(var(--stage-bw) * -1);
+  width: var(--stage-bw); background: var(--ink);
+  transform: translateX(-50%);
+}
+
+.stage[data-anim="clear"]  .stage-dot { animation: cap-clear  .6s steps(1, end); }
+.stage[data-anim="drop"]   .stage-dot { animation: cap-drop   .54s ease-in; }
+.stage[data-anim="spin"]   .stage-dot { animation: cap-spin   .56s steps(4, end); }
+.stage[data-anim="flip"]   .stage-dot { animation: cap-flip   .52s steps(6, end); }
+.stage[data-anim="jitter"] .stage-dot { animation: cap-jitter .58s steps(1, end); }
+
+.stage .pop { width: 12px; height: 12px; margin: -6px 0 0 -6px; z-index: 2; }
+
+/* ---------- Maskottchen ---------- */
+
+.mascot { position: relative; display: block; padding: .25rem; margin: -.25rem; }
+.mascot-svg { display: block; width: 3.25rem; height: 1.95rem; overflow: visible; }
+.mascot-shell { fill: var(--panel); stroke: var(--ink); stroke-width: 3.4; }
+.mascot-fill { fill: var(--mood, var(--c-yellow)); }
+.mascot-seam { stroke: var(--ink); stroke-width: 2.6; }
+.mascot-spark { fill: var(--now); stroke: var(--ink); stroke-width: 1.4; display: none; }
+
+.face { fill: none; stroke: var(--ink); stroke-width: 3.4; stroke-linecap: round; }
+.face circle { fill: var(--ink); stroke: none; }
+.face .eyes, .face .mouth { display: none; }
+.face .mouth-o { fill: none; stroke: var(--ink); stroke-width: 3; }
+
+.mascot[data-mood="idle"] .eyes-open,
+.mascot[data-mood="idle"] .mouth-flat,
+.mascot[data-mood="alert"] .eyes-wide,
+.mascot[data-mood="alert"] .mouth-o,
+.mascot[data-mood="alert"] .mascot-spark,
+.mascot[data-mood="done"] .eyes-happy,
+.mascot[data-mood="done"] .mouth-smile,
+.mascot[data-mood="sleep"] .eyes-closed,
+.mascot[data-mood="sleep"] .mouth-flat { display: block; }
+
+.mascot[data-mood="idle"]  { --mood: var(--c-yellow); }
+.mascot[data-mood="alert"] { --mood: var(--warn); }
+.mascot[data-mood="done"]  { --mood: var(--go); }
+.mascot[data-mood="sleep"] { --mood: var(--grid); }
+.mascot[data-mood="alert"] .mascot-fill { animation: mood-blink .5s steps(1, end) infinite; }
+@keyframes mood-blink { 50% { fill: var(--c-yellow); } }
+
+/* ---------- Wochenübersicht ---------- */
+
+.week { margin: 1.25rem var(--gutter) 0; }
+.week-grid {
+  display: grid; grid-template-columns: minmax(0, 1fr) repeat(7, 2rem);
+  border: var(--bw) solid var(--line);
+  box-shadow: var(--sh3);
+  background: var(--panel);
+}
+
+.week-corner { border-bottom: var(--bw) solid var(--line); }
+.week-head {
+  border-bottom: var(--bw) solid var(--line);
+  border-left: 2px solid var(--grid);
+  padding: .5rem 0 .4375rem;
+  display: grid; gap: .1875rem; place-items: center;
+  font-family: var(--pixel); font-size: .5rem; color: var(--muted);
+  position: relative;
+}
+.week-head b { font-weight: 400; font-size: .4375rem; color: var(--ink); }
+.week-head[data-past] { opacity: .45; }
+.week-head[data-today] { background: var(--now); color: var(--on-now); }
+.week-head[data-today] b { color: var(--on-now); }
+
+.week-name {
+  border-bottom: 2px dashed var(--grid);
+  display: grid; grid-template-columns: 1.75rem 1fr; align-items: center; gap: .5rem;
+  padding: .625rem .5rem .625rem .625rem; min-height: 3rem; min-width: 0;
+}
+.week-name .label { min-width: 0; }
+.week-name .n {
+  font-size: .875rem; font-weight: 800; line-height: 1.1; text-transform: uppercase;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.week-name .c { font-family: var(--pixel); font-size: .4375rem; color: var(--muted); margin-top: .1875rem; }
+
+.week-cell {
+  border-bottom: 2px dashed var(--grid); border-left: 2px solid var(--grid);
+  display: grid; place-items: center; min-height: 3rem;
+}
+.week-cell[data-past] { opacity: .5; }
+.week-cell .marks { display: flex; align-items: center; gap: 2px; }
+.week-cell .mark {
+  width: var(--mark); height: var(--mark); border-radius: var(--mark-r);
+  background: var(--c, var(--muted));
+  box-shadow: 0 0 0 1.5px var(--stroke);
+}
+.week-cell i { font-family: var(--pixel); font-style: normal; font-size: .4375rem; color: var(--ink); margin-left: 2px; }
+.week-cell .none { width: 6px; height: 2px; background: var(--grid); }
+
+.week-sum-label {
+  font-family: var(--pixel); font-size: .5rem; text-transform: uppercase;
+  color: var(--muted); padding: .625rem .5rem .625rem .625rem;
+  background: var(--grid);
+}
+.week-sum {
+  display: grid; place-items: center; padding: .625rem 0;
+  font-family: var(--pixel); font-size: .625rem;
+  border-left: 2px solid var(--grid); background: var(--grid);
+}
+.week-sum[data-zero] { color: var(--muted); }
+
+.week-note {
+  margin: .875rem 0 0; font-size: .8125rem; font-weight: 600; color: var(--muted);
+}
+
+/* ---------- Sheet ---------- */
+
+.sheet {
+  position: fixed; inset: 0; z-index: 40;
+  background: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 16px 16px;
+  display: flex; flex-direction: column;
+  animation: rise .2s steps(3, end);
+}
+@keyframes rise { from { transform: translateY(2rem); } }
+
+.sheet-head {
+  display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+  padding: max(.75rem, env(safe-area-inset-top)) var(--gutter) .75rem;
+  border-bottom: var(--bw) solid var(--line);
+  background: var(--paper);
+}
+.sheet-title { margin: 0; font-family: var(--pixel); font-size: .75rem; text-transform: uppercase; }
+.sheet-body {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 0 var(--gutter) calc(3rem + env(safe-area-inset-bottom));
+  width: min(100%, 32rem); margin: 0 auto;
+}
+
+.text-btn {
+  font-family: var(--pixel); font-size: .5rem; text-transform: uppercase;
+  padding: .625rem .25rem; color: var(--act); white-space: nowrap;
+}
+.text-btn.quiet { color: var(--muted); }
+.text-btn.danger { color: var(--danger); }
+
+.group { margin-top: 1.75rem; }
+.group-label {
+  font-family: var(--pixel); font-size: .5rem; text-transform: uppercase;
+  color: var(--ink);
+  background: var(--gl, var(--c-yellow));
+  border: var(--bw) solid var(--line); box-shadow: var(--sh2);
+  padding: .5rem .5rem; margin-bottom: 1rem;
+  display: inline-block;
+}
+.group:nth-of-type(2) { --gl: var(--c-teal); }
+.group:nth-of-type(3) { --gl: var(--c-violet); }
+.group:nth-of-type(3) .group-label { color: #FFFFFF; }
+.group:nth-of-type(4) { --gl: var(--c-orange); }
+
+.supp-row {
+  display: grid; grid-template-columns: 1.75rem 1fr auto; align-items: center; gap: .75rem;
+  width: 100%; text-align: left; min-height: 3.75rem;
+  padding: .75rem; margin-bottom: .5rem;
+  border: var(--bw) solid var(--line); box-shadow: var(--sh2);
+  background: var(--panel);
+}
+.supp-row:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--shade); }
+.supp-name { font-size: .9375rem; font-weight: 800; text-transform: uppercase; }
+.supp-meta { font-size: .75rem; font-weight: 600; color: var(--muted); margin-top: .125rem; }
+.supp-row .chev { width: 1rem; height: 1rem; color: var(--ink); }
+
+.add-row {
+  display: flex; align-items: center; justify-content: center; gap: .5rem;
+  width: 100%; min-height: 3.25rem; margin-top: .25rem;
+  font-family: var(--pixel); font-size: .5rem; text-transform: uppercase;
+  border: var(--bw) dashed var(--line); color: var(--ink);
+}
+.add-row svg { width: 1rem; height: 1rem; }
+
+.note { color: var(--muted); font-size: .875rem; font-weight: 600; margin: .875rem 0 0; }
+
+.data-actions { display: flex; gap: .625rem; margin-top: .875rem; flex-wrap: wrap; }
+.btn {
+  border: var(--bw) solid var(--line); box-shadow: var(--sh2);
+  background: var(--panel); color: var(--ink);
+  padding: .75rem 1rem; min-height: 3rem;
+  font-size: .875rem; font-weight: 800; text-transform: uppercase;
+}
+.btn:active { transform: var(--press); box-shadow: var(--sh0, none); }
+.btn.solid { background: var(--act); color: #FFFFFF; }
+.btn.danger { background: var(--danger); color: #FFFFFF; }
+.btn:disabled { opacity: .4; cursor: default; box-shadow: none; }
+
+/* ---------- Editor ---------- */
+
+.field { margin-top: 1.5rem; }
+.field > label, .field > .field-label {
+  display: inline-block; margin-bottom: .5rem;
+  font-family: var(--pixel); font-size: .5rem; text-transform: uppercase; color: var(--muted);
+}
+.field input[type="text"], .field input[type="time"], .field input[type="number"],
+.field input[type="date"], .field select {
+  width: 100%; background: var(--field); color: var(--ink);
+  border: var(--bw) solid var(--line); border-radius: 0;
+  padding: .8125rem .75rem; min-height: 3rem;
+  font-weight: 700;
+}
+.field input:focus { box-shadow: 4px 4px 0 var(--act); }
+
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.seg button {
+  border: var(--bw) solid var(--line); box-shadow: var(--sh1);
+  background: var(--panel); color: var(--ink);
+  padding: .75rem .5rem; min-height: 3rem;
+  font-size: .8125rem; font-weight: 800; text-transform: uppercase;
+}
+.seg button[aria-pressed="true"] { background: var(--act); color: #FFFFFF; }
+.seg button:active { transform: var(--press); box-shadow: var(--sh0, none); }
+
+.seg.three { grid-template-columns: repeat(3, 1fr); }
+.seg.three button { font-size: .75rem; }
+
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: .25rem; }
+.days button {
+  border: var(--bw) solid var(--line); background: var(--panel); color: var(--ink);
+  min-height: 3rem; font-family: var(--pixel); font-size: .5rem;
+}
+.days button[aria-pressed="true"] { background: var(--act); color: #FFFFFF; }
+
+.times { display: grid; gap: .5rem; }
+.time-row { display: grid; grid-template-columns: 1fr 3rem; gap: .5rem; }
+.time-row button {
+  border: var(--bw) solid var(--line); background: var(--danger); color: #FFFFFF;
+  box-shadow: var(--sh1);
+}
+.time-row button svg { width: 1rem; height: 1rem; }
+.time-row button:disabled { background: var(--panel); color: var(--muted); box-shadow: none; }
+
+.swatches { display: flex; gap: .5rem; flex-wrap: wrap; }
+.swatches button {
+  width: 3rem; height: 3rem; display: grid; place-items: center;
+  border: var(--bw) solid var(--line); background: var(--panel);
+}
+.swatches button i {
+  width: 1.625rem; height: .875rem; display: block;
+  transform: rotate(-20deg);
+  border: 2px solid var(--line); border-radius: 999px;
+  background: linear-gradient(90deg, var(--c) 0 50%, var(--panel) 50% 100%);
+}
+.swatches button[aria-pressed="true"] { background: var(--c-yellow); box-shadow: var(--sh2); }
+
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.editor-actions { display: flex; gap: .625rem; margin-top: 2rem; }
+.editor-actions .btn { flex: 1; }
+.editor-foot { margin-top: 1.25rem; }
+
+/* ---------- Toast ---------- */
+
+.toast {
+  position: fixed; z-index: 60;
+  left: var(--gutter); right: var(--gutter);
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  max-width: 30rem; margin: 0 auto;
+  background: var(--panel); color: var(--ink);
+  border: var(--bw) solid var(--line); box-shadow: var(--sh2);
+  padding: .75rem .75rem .75rem 1rem;
+  display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+  font-size: .875rem; font-weight: 700;
+  animation: rise .18s steps(3, end);
+}
+.toast button {
+  font-family: var(--pixel); font-size: .5rem; text-transform: uppercase;
+  color: var(--ink); background: var(--c-yellow);
+  border: 2px solid var(--line); padding: .5rem; white-space: nowrap;
+}
+
+.sr {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+@media (min-width: 26rem) {
+  :root { --gutter: 1.25rem; --rail: 5.5rem; }
+  .slot-time span { font-size: .6875rem; }
+  .date-day { font-size: 1.75rem; }
+}
+
+/* ================================================================
+   Stil "Riso" — flacher Druck, weiche Farben, keine Konturen.
+   Überschreibt nur, was sich vom Arcade-Stil unterscheidet.
+   ================================================================ */
+
+:root[data-skin="riso"] {
+  --paper:  #FFFBF2;
+  --panel:  #FFFFFF;
+  --ink:    #2A2350;
+  --line:   #CFC4E6;
+  --muted:  #584E88;
+  --shade:  transparent;
+  --field:  #FFFFFF;
+  --tint:   14%;
+  --grid:   transparent;
+  --rule:   #E9E1F2;
+
+  --c-red:    #FF5A5F;  --on-red:    #2A2350;
+  --c-orange: #FF8A1F;  --on-orange: #2A2350;
+  --c-yellow: #E9A400;  --on-yellow: #2A2350;
+  --c-green:  #12A566;  --on-green:  #2A2350;
+  --c-teal:   #06A6BC;  --on-teal:   #2A2350;
+  --c-blue:   #3D6FFF;  --on-blue:   #2A2350;
+  --c-violet: #8B5CF6;  --on-violet: #2A2350;
+
+  --now:    #F5277F;  --on-now: #2A2350;
+  --go:     #12A566;
+  --warn:   #FF8A1F;
+  --act:    #2F5FE8;
+  --danger: #C62A36;
+
+  --pixel: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --bw: 1.5px;
+  --sprite-bw: 1px;
+  --stroke: color-mix(in srgb, var(--ink) 24%, transparent);
+  --hair: 1px solid var(--rule);
+  --r: .5rem;
+  --sh1: none; --sh2: none; --sh3: none; --sh0: none;
+  --press: none;
+
+  --item-h: 3.5rem;
+  --check: 2.75rem;
+  --box: 1.5rem;
+  --dot-w: 1.125rem;
+  --dot-h: .5625rem;
+  --meter-h: .5rem;
+  --mark: .4375rem;
+  --mark-r: 50%;
+  --name-size: 1.0625rem;
+  --name-weight: 600;
+  --case: none;
+
+  --chip-mix: 26%;
+  --chip-fg: var(--ink);
+  --fill-mix: 32%;
+  --stage-w: min(34vw, 11rem);
+  --stage-bw: 2px;
+  --stage-sh: none;
+  --stage-flash: 0;
+  --tick-fg: var(--ink);
+  --tick-border: var(--c, var(--go));
+  --tick-size: .875rem;
+  --dot-b: color-mix(in srgb, var(--c, var(--muted)) 30%, var(--panel));
+}
+
+:root[data-skin="riso"] body { background-image: none; font-weight: 400; }
+:root[data-skin="riso"] .sheet { background-image: none; }
+
+/* Keine Viren im ruhigen Stil, nur ein Kästchen. */
+:root[data-skin="riso"] .virus-wrap { display: none; }
+:root[data-skin="riso"] .check .box { background: var(--panel); border-color: var(--line); }
+
+/* Flächen ohne Rahmen und Schatten */
+:root[data-skin="riso"] .day,
+:root[data-skin="riso"] .week-grid,
+:root[data-skin="riso"] .empty,
+:root[data-skin="riso"] .meter-track,
+:root[data-skin="riso"] .strip { border: 0; background: none; padding: 0; }
+:root[data-skin="riso"] .meter-track { border-top: 0; padding: 0; gap: 2px; }
+:root[data-skin="riso"] .seg-mark { align-self: center; height: .1875rem; border-radius: 999px; background: var(--rule); }
+:root[data-skin="riso"] .seg-mark[data-taken] { height: 100%; }
+:root[data-skin="riso"] .strip { height: 2rem; gap: 2px; }
+:root[data-skin="riso"] .strip .bar-track,
+:root[data-skin="riso"] .strip .bar-fill { border-radius: 2px; }
+:root[data-skin="riso"] .strip .bar-track { background: var(--rule); }
+
+:root[data-skin="riso"] .slot + .slot { border-top: 0; }
+:root[data-skin="riso"] .slot-items { border-left: 1px solid var(--rule); }
+:root[data-skin="riso"] .week-corner,
+:root[data-skin="riso"] .week-head { border-bottom: 1px solid var(--rule); border-left: 0; }
+:root[data-skin="riso"] .week-name,
+:root[data-skin="riso"] .week-cell { border-bottom: 1px solid var(--rule); border-left: 0; }
+:root[data-skin="riso"] .week-head[data-today] { background: none; color: var(--ink); }
+:root[data-skin="riso"] .week-head[data-today]::after {
+  content: ""; position: absolute; left: .1875rem; right: .1875rem; bottom: -1px;
+  height: 2px; background: var(--now); border-radius: 2px;
+}
+:root[data-skin="riso"] .week-sum,
+:root[data-skin="riso"] .week-sum-label { background: none; border-left: 0; }
+
+/* Ruhige Beschriftungen */
+:root[data-skin="riso"] .group-label {
+  background: none; border: 0; box-shadow: none; display: block;
+  color: var(--muted); padding: 0 0 .5rem;
+  border-bottom: 2px solid var(--gl, var(--c-yellow));
+  font-size: .625rem; letter-spacing: .14em;
+}
+:root[data-skin="riso"] .group:nth-of-type(3) .group-label { color: var(--muted); }
+:root[data-skin="riso"] .wordmark,
+:root[data-skin="riso"] .date-num,
+:root[data-skin="riso"] .field > label,
+:root[data-skin="riso"] .field > .field-label,
+:root[data-skin="riso"] .strip-label,
+:root[data-skin="riso"] .meter-row,
+:root[data-skin="riso"] .modes button,
+:root[data-skin="riso"] .text-btn,
+:root[data-skin="riso"] .toast button,
+:root[data-skin="riso"] .add-row { letter-spacing: .12em; font-size: .6875rem; }
+:root[data-skin="riso"] .slot-time span { font-size: 1.0625rem; font-weight: 500; padding: .1875rem .375rem; }
+:root[data-skin="riso"] .date-day { font-size: 1.5rem; font-weight: 600; text-transform: none; letter-spacing: -.02em; }
+:root[data-skin="riso"] .sheet-title { font-family: var(--sans); font-size: 1.125rem; font-weight: 600; text-transform: none; }
+:root[data-skin="riso"] .item-name { letter-spacing: -.01em; }
+:root[data-skin="riso"] .supp-name,
+:root[data-skin="riso"] .week-name .n,
+:root[data-skin="riso"] .empty h2 { text-transform: none; font-weight: 600; }
+
+/* Ruhige Zeilen und Knöpfe */
+:root[data-skin="riso"] .supp-row {
+  border: 0; border-bottom: 1px solid var(--rule); margin: 0; padding: .9375rem 0;
+}
+:root[data-skin="riso"] .add-row { border: 0; border-bottom: 1px solid var(--rule); justify-content: flex-start; color: var(--act); }
+:root[data-skin="riso"] .btn,
+:root[data-skin="riso"] .seg button,
+:root[data-skin="riso"] .days button,
+:root[data-skin="riso"] .time-row button,
+:root[data-skin="riso"] .swatches button,
+:root[data-skin="riso"] .modes,
+:root[data-skin="riso"] .jump,
+:root[data-skin="riso"] .toast,
+:root[data-skin="riso"] .toast button { border-radius: .5rem; }
+:root[data-skin="riso"] .modes { border-radius: 999px; }
+:root[data-skin="riso"] .modes button { border-radius: 999px; }
+:root[data-skin="riso"] .jump { background: none; color: var(--muted); border-radius: 999px; }
+:root[data-skin="riso"] .btn { background: none; font-weight: 500; text-transform: none; font-size: .9375rem; }
+:root[data-skin="riso"] .btn.solid { background: var(--act); }
+:root[data-skin="riso"] .btn.danger { background: none; color: var(--danger); }
+:root[data-skin="riso"] .time-row button { background: none; color: var(--danger); }
+:root[data-skin="riso"] .seg button { text-transform: none; font-weight: 500; }
+:root[data-skin="riso"] .swatches button[aria-pressed="true"] { background: none; box-shadow: inset 0 0 0 2px var(--ink); }
+:root[data-skin="riso"] .toast { background: var(--ink); color: var(--paper); border: 0; }
+:root[data-skin="riso"] .toast button { background: none; border: 1px solid color-mix(in srgb, var(--paper) 35%, transparent); color: var(--paper); }
+
+/* Keine Blinker, ruhige Jetzt-Marke */
+:root[data-skin="riso"] .tag,
+:root[data-skin="riso"] .now-time,
+:root[data-skin="riso"] .mascot[data-mood="alert"] .mascot-fill { animation: none; }
+:root[data-skin="riso"] .tag { background: var(--warn); color: var(--ink); border: 0; }
+:root[data-skin="riso"] .tag.ghost { border: 1px solid var(--line); }
+:root[data-skin="riso"] .now-time { background: var(--panel); color: var(--ink); box-shadow: inset 0 0 0 2px var(--now); border: 0; }
+:root[data-skin="riso"] .now-line { height: 2px; background: var(--now); border: 0; border-radius: 2px; }
+:root[data-skin="riso"] .item[data-taken="true"] { box-shadow: inset 3px 0 0 var(--c); }
+:root[data-skin="riso"] .item[data-taken="true"] .item-name { color: var(--muted); }
+:root[data-skin="riso"] .item.is-wipe::before { mix-blend-mode: normal; }
+:root[data-skin="riso"] .item.is-wipe::before { background: color-mix(in srgb, var(--c) 22%, transparent); }
+
+/* Maskottchen feiner */
+:root[data-skin="riso"] .mascot-shell { stroke-width: 2.6; }
+:root[data-skin="riso"] .mascot-seam { stroke: var(--line); stroke-width: 1.8; }
+:root[data-skin="riso"] .face { stroke-width: 3.2; }
+:root[data-skin="riso"] .mascot-spark { fill: var(--warn); stroke: none; }
+:root[data-skin="riso"] .mascot[data-mood="sleep"] { --mood: var(--rule); }
+
+/* Kein Bildschirmblitz und kein Banner im ruhigen Stil */
+:root[data-skin="riso"] .flash,
+:root[data-skin="riso"] .banner { display: none !important; }
+
+/* Sanftere Belohnung */
+:root[data-skin="riso"] .pop { width: 4px; height: 4px; margin: -2px 0 0 -2px; box-shadow: none; }
+:root[data-skin="riso"] .stage .pop { width: 8px; height: 8px; margin: -4px 0 0 -4px; }
+:root[data-skin="riso"] .stage-dot::after { display: none; }
+:root[data-skin="riso"] .dot::after { display: none; }
+
+/* Riso in dunkel. Muss nach dem hellen Riso-Block stehen und höher
+   spezifiziert sein als der allgemeine Dunkelblock. */
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="riso"]:not([data-theme="light"]) {
+    --paper: #191632;
+    --panel: #221E42;
+    --ink:   #F3EEFF;
+    --line:  #4A4177;
+    --muted: #B4AAD8;
+    --field: #211D40;
+    --rule:  #332C57;
+    --tint:  10%;
+
+    --c-red:    #FF7A82;
+    --c-orange: #FFA94D;
+    --c-yellow: #FFC53D;
+    --c-green:  #35D18B;
+    --c-teal:   #35C9DE;
+    --c-blue:   #7C9BFF;
+    --c-violet: #B18CFF;
+    --on-red: #191632; --on-orange: #191632; --on-yellow: #191632;
+    --on-green: #191632; --on-teal: #191632; --on-blue: #191632; --on-violet: #191632;
+
+    --now:    #FF5C9B;  --on-now: #191632;
+    --go:     #35D18B;
+    --warn:   #FFA94D;
+    --act:    #7C9BFF;
+    --danger: #FF7A82;
+
+    --chip-fg: var(--ink);
+    --tick-fg: var(--ink);
+  }
+}
+:root[data-skin="riso"][data-theme="dark"] {
+  --paper: #191632;
+  --panel: #221E42;
+  --ink:   #F3EEFF;
+  --line:  #4A4177;
+  --muted: #B4AAD8;
+  --field: #211D40;
+  --rule:  #332C57;
+  --tint:  10%;
+
+  --c-red:    #FF7A82;
+  --c-orange: #FFA94D;
+  --c-yellow: #FFC53D;
+  --c-green:  #35D18B;
+  --c-teal:   #35C9DE;
+  --c-blue:   #7C9BFF;
+  --c-violet: #B18CFF;
+  --on-red: #191632; --on-orange: #191632; --on-yellow: #191632;
+  --on-green: #191632; --on-teal: #191632; --on-blue: #191632; --on-violet: #191632;
+
+  --now:    #FF5C9B;  --on-now: #191632;
+  --go:     #35D18B;
+  --warn:   #FFA94D;
+  --act:    #7C9BFF;
+  --danger: #FF7A82;
+
+  --chip-fg: var(--ink);
+  --tick-fg: var(--ink);
+}
+
+/* Der helle Riso-Block darf im Dunkelmodus nicht gewinnen. */
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="riso"]:not([data-theme="light"]) { --shade: transparent; }
+}
+
+:root[data-skin="riso"] .misses {
+  border: 0; border-left: 3px solid var(--warn); box-shadow: none;
+  background: none; margin-left: calc(var(--gutter) - 3px);
+  padding-left: .75rem;
+}
+:root[data-skin="riso"] .misses-head { padding: 0 0 .5rem; }
+:root[data-skin="riso"] .misses-title {
+  background: none; border: 0; padding: 0; color: var(--muted);
+  font-size: .6875rem; letter-spacing: .14em;
+}
+:root[data-skin="riso"] .miss { padding: .75rem 0; border-top: 1px solid var(--rule); }
+:root[data-skin="riso"] .tag.late { border: 1px solid var(--line); }
+
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <header class="bar">
+    <div class="bar-top">
+      <div class="brand">
+        <span id="brandMascot"></span>
+        <span class="wordmark">Pillo</span>
+      </div>
+      <div class="bar-tools">
+        <div class="modes" id="modes" role="group" aria-label="Ansicht">
+          <button type="button" data-mode="day" aria-pressed="true">Tag</button>
+          <button type="button" data-mode="week" aria-pressed="false">Woche</button>
+        </div>
+        <button class="icon-btn" id="openSettings" type="button" aria-label="Einstellungen öffnen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M3.2 12h2.4M18.4 12h2.4M5.8 5.8l1.7 1.7M16.5 16.5l1.7 1.7M18.2 5.8l-1.7 1.7M7.5 16.5l-1.7 1.7"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="datebar">
+      <button class="step" id="prevDay" type="button" aria-label="Vorheriger Tag">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="date">
+        <span class="date-day" id="dateDay">Heute</span>
+        <span class="date-num" id="dateNum"></span>
+      </div>
+      <button class="jump" id="jumpToday" type="button" hidden>Heute</button>
+      <button class="step" id="nextDay" type="button" aria-label="Nächster Tag">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+
+    <div class="meter">
+      <div class="meter-row">
+        <span id="meterLabel">genommen</span>
+        <span class="meter-count" id="meterCount">0 / 0</span>
+      </div>
+      <div class="meter-track" id="meterTrack"></div>
+    </div>
+    <p class="sr" id="liveRegion" aria-live="polite"></p>
+  </header>
+
+  <main>
+    <div class="strip-wrap" id="stripWrap">
+      <div class="strip-label" id="stripLabel">Letzte 30 Tage</div>
+      <div class="strip" id="strip" role="group" aria-labelledby="stripLabel"></div>
+    </div>
+
+    <p class="preview-note" id="previewNote" hidden>Vorschau — abhaken lässt sich erst am Tag selbst.</p>
+
+    <section class="misses" id="misses" hidden aria-label="Verpasste Einnahmen">
+      <div class="misses-head">
+        <span class="misses-title">Verpasst</span>
+        <span class="misses-sub" id="missesSub"></span>
+      </div>
+      <div id="missesList"></div>
+    </section>
+
+    <section class="day" id="day" aria-label="Tagesplan"></section>
+
+    <section class="week" id="weekView" hidden aria-label="Wochenübersicht"></section>
+
+    <div class="empty" id="empty" hidden>
+      <h2 id="emptyTitle">Für diesen Tag ist nichts geplant.</h2>
+      <p id="emptyText">Lege in den Einstellungen ein Supplement an.</p>
+    </div>
+  </main>
+</div>
+
+<!-- Einstellungen -->
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet-head">
+    <button class="text-btn quiet" id="sheetBack" type="button" hidden>Zurück</button>
+    <h2 class="sheet-title" id="sheetTitle">Einstellungen</h2>
+    <button class="text-btn" id="sheetClose" type="button">Fertig</button>
+  </div>
+
+  <div class="sheet-body">
+    <div id="paneList">
+      <div class="group">
+        <div class="group-label">Supplemente</div>
+        <div id="suppList"></div>
+        <button class="add-row" id="addSupp" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Supplement hinzufügen
+        </button>
+      </div>
+
+      <div class="group">
+        <div class="group-label">Nachzügler</div>
+        <div class="seg" id="shiftSeg" role="group" aria-label="Rhythmus nach dem Nachtragen">
+          <button type="button" data-shift="on" aria-pressed="true">Ab heute</button>
+          <button type="button" data-shift="off" aria-pressed="false">Wie geplant</button>
+        </div>
+        <p class="note">Betrifft Einnahmen im Intervall. „Ab heute“ zählt den Rhythmus vom Tag des Nachtragens weiter, damit der nächste Abstand nicht kürzer wird. „Wie geplant“ lässt den ursprünglichen Takt stehen.</p>
+      </div>
+
+      <div class="group">
+        <div class="group-label">Stil</div>
+        <div class="seg" id="skinSeg" role="group" aria-label="Stil">
+          <button type="button" data-skin="arcade" aria-pressed="true">Arcade</button>
+          <button type="button" data-skin="riso" aria-pressed="false">Riso</button>
+        </div>
+        <p class="note">Arcade ist laut und kontrastreich, Riso ruhig und flach. Beide zeigen dieselben Daten.</p>
+      </div>
+
+      <div class="group">
+        <div class="group-label">Ansicht</div>
+        <div class="seg three" id="themeSeg" role="group" aria-label="Farbschema">
+          <button type="button" data-theme="light" aria-pressed="false">Tag</button>
+          <button type="button" data-theme="dark" aria-pressed="false">Nacht</button>
+          <button type="button" data-theme="auto" aria-pressed="true">Auto</button>
+        </div>
+        <p class="note">Auto folgt der Einstellung deines Geräts.</p>
+      </div>
+
+      <div class="group">
+        <div class="group-label">Daten</div>
+        <p class="note">Alles bleibt auf diesem Gerät, im lokalen Speicher des Browsers. Wenn du die Browserdaten löschst oder die App deinstallierst, ist der Verlauf weg. Exportiere ihn gelegentlich als Datei.</p>
+        <div class="data-actions">
+          <button class="btn" id="exportBtn" type="button">Exportieren</button>
+          <button class="btn" id="importBtn" type="button">Importieren</button>
+          <input class="sr" id="importFile" type="file" accept="application/json,.json" />
+        </div>
+        <p class="note" id="dataStat"></p>
+      </div>
+
+      <div class="group">
+        <div class="group-label">Version</div>
+        <p class="note" id="versionNote">Pillo 3.0 — offline nutzbar.</p>
+      </div>
+    </div>
+
+    <form id="paneEditor" hidden novalidate>
+      <div class="field">
+        <label for="fName">Name</label>
+        <input id="fName" type="text" autocomplete="off" enterkeyhint="done" placeholder="Vitamin B12" />
+      </div>
+
+      <div class="field">
+        <label for="fDose">Dosis</label>
+        <input id="fDose" type="text" autocomplete="off" placeholder="1 Kapsel" enterkeyhint="done" />
+      </div>
+
+      <div class="field">
+        <span class="field-label">Rhythmus</span>
+        <div class="seg" id="segType" role="group" aria-label="Rhythmus">
+          <button type="button" data-type="daily" aria-pressed="true">Täglich</button>
+          <button type="button" data-type="multiple" aria-pressed="false">Mehrmals täglich</button>
+          <button type="button" data-type="weekly" aria-pressed="false">Wochentage</button>
+          <button type="button" data-type="interval" aria-pressed="false">Alle X Tage</button>
+        </div>
+      </div>
+
+      <div class="field" id="blockSingle">
+        <label for="fTime">Uhrzeit</label>
+        <input id="fTime" type="time" />
+      </div>
+
+      <div class="field" id="blockMulti" hidden>
+        <span class="field-label">Uhrzeiten</span>
+        <div class="times" id="timeList"></div>
+        <div class="data-actions"><button class="btn" id="addTime" type="button">Uhrzeit hinzufügen</button></div>
+      </div>
+
+      <div class="field" id="blockWeekly" hidden>
+        <span class="field-label">Wochentage</span>
+        <div class="days" id="dayPicker" role="group" aria-label="Wochentage"></div>
+      </div>
+
+      <div class="field two" id="blockInterval" hidden>
+        <div>
+          <label for="fEvery">Alle … Tage</label>
+          <input id="fEvery" type="number" min="1" max="365" step="1" inputmode="numeric" />
+        </div>
+        <div>
+          <label for="fAnchor">Beginnend am</label>
+          <input id="fAnchor" type="date" />
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field-label">Farbe</span>
+        <div class="swatches" id="swatches" role="group" aria-label="Farbe"></div>
+      </div>
+
+      <div class="editor-actions">
+        <button class="btn" id="cancelEdit" type="button">Abbrechen</button>
+        <button class="btn solid" type="submit">Speichern</button>
+      </div>
+
+      <div class="editor-foot" id="deleteWrap">
+        <button class="btn danger" id="deleteSupp" type="button">Supplement löschen</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="stage" id="stage" hidden aria-hidden="true"></div>
+<div class="flash" id="flash" hidden></div>
+<div class="banner" id="banner" hidden><span id="bannerText">TAG GESCHAFFT</span></div>
+
+<div class="toast" id="toast" hidden>
+  <span id="toastText"></span>
+  <button id="toastAction" type="button">Rückgängig</button>
+</div>
+
+<script>
+(() => {
+"use strict";
+
+const KEY_SUPP = "pillo.v3.supplements";
+const KEY_LOG  = "pillo.v3.log";
+const KEY_MODE = "pillo.v3.mode";
+const KEY_THEME = "pillo.v3.theme";
+const KEY_SKIN = "pillo.v3.skin";
+const KEY_SKIP = "pillo.v3.skipped";
+const KEY_SHIFT = "pillo.v3.shift";
+
+/* ---------- Stil und Farbschema ---------- */
+
+/* Zwei unabhängige Achsen: der Stil bestimmt Form und Lautstärke,
+   das Schema hell oder dunkel. */
+function applySkin(skin) {
+  const value = skin === "riso" ? "riso" : "arcade";
+  const root = document.documentElement;
+  if (value === "arcade") root.removeAttribute("data-skin");
+  else root.setAttribute("data-skin", value);
+  try { localStorage.setItem(KEY_SKIN, value); } catch (e) { /* egal */ }
+
+  const seg = document.getElementById("skinSeg");
+  if (seg) {
+    for (const btn of seg.querySelectorAll("button")) {
+      btn.setAttribute("aria-pressed", String(btn.dataset.skin === value));
+    }
+  }
+  syncThemeColor();
+  return value;
+}
+
+/* "auto" folgt dem Gerät, die anderen beiden überschreiben es. */
+function applyTheme(theme) {
+  const value = ["light", "dark", "auto"].includes(theme) ? theme : "auto";
+  const root = document.documentElement;
+  if (value === "auto") root.removeAttribute("data-theme");
+  else root.setAttribute("data-theme", value);
+  try { localStorage.setItem(KEY_THEME, value); } catch (e) { /* egal */ }
+
+  const seg = document.getElementById("themeSeg");
+  if (seg) {
+    for (const btn of seg.querySelectorAll("button")) {
+      btn.setAttribute("aria-pressed", String(btn.dataset.theme === value));
+    }
+  }
+  syncThemeColor();
+  return value;
+}
+
+/* Die Statusleiste des Systems folgt der tatsächlichen Papierfarbe. */
+function syncThemeColor() {
+  const paper = getComputedStyle(document.documentElement).getPropertyValue("--paper").trim();
+  if (!paper) return;
+  for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.remove();
+  const meta = document.createElement("meta");
+  meta.name = "theme-color";
+  meta.content = paper;
+  document.head.appendChild(meta);
+}
+
+applySkin(localStorage.getItem(KEY_SKIN) || "arcade");
+applyTheme(localStorage.getItem(KEY_THEME) || "auto");
+
+function applyShift(value) {
+  state.shift = value === "off" ? "off" : "on";
+  try { localStorage.setItem(KEY_SHIFT, state.shift); } catch (e) { /* egal */ }
+  const seg = document.getElementById("shiftSeg");
+  if (seg) {
+    for (const btn of seg.querySelectorAll("button")) {
+      btn.setAttribute("aria-pressed", String(btn.dataset.shift === state.shift));
+    }
+  }
+}
+
+document.getElementById("shiftSeg").addEventListener("click", e => {
+  const btn = e.target.closest("button[data-shift]");
+  if (btn) applyShift(btn.dataset.shift);
+});
+
+document.getElementById("skinSeg").addEventListener("click", e => {
+  const btn = e.target.closest("button[data-skin]");
+  if (btn) applySkin(btn.dataset.skin);
+});
+
+document.getElementById("themeSeg").addEventListener("click", e => {
+  const btn = e.target.closest("button[data-theme]");
+  if (btn) applyTheme(btn.dataset.theme);
+});
+const WEEKDAYS = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+const WEEKDAYS_LONG = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
+const COLORS = ["red", "orange", "yellow", "green", "teal", "blue", "violet"];
+const LEGACY_COLORS = { coral: "red", amber: "orange", green: "green", blue: "blue", violet: "violet", teal: "teal" };
+
+/* Die Uhrzeit färbt die Zeitachse nach Tageszeit ein. */
+function daypart(time) {
+  const hour = Number(String(time).slice(0, 2));
+  if (hour < 11) return "yellow";
+  if (hour < 14) return "orange";
+  if (hour < 18) return "teal";
+  if (hour < 22) return "violet";
+  return "blue";
+}
+const TYPES = { daily: "täglich", multiple: "mehrmals täglich", weekly: "an Wochentagen", interval: "im Intervall" };
+
+const fmtDate = new Intl.DateTimeFormat("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+const fmtShort = new Intl.DateTimeFormat("de-DE", { day: "2-digit", month: "2-digit" });
+
+/* ---------- Datum ---------- */
+
+const pad = n => String(n).padStart(2, "0");
+const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parseKey = k => { const [y, m, d] = String(k).split("-").map(Number); return new Date(y, m - 1, d); };
+const addDays = (d, n) => { const c = new Date(d); c.setDate(c.getDate() + n); return c; };
+const daysBetween = (a, b) => Math.round((parseKey(b) - parseKey(a)) / 86400000);
+const nowTime = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+
+/* Woche beginnt montags. */
+function weekStart(date) {
+  const d = new Date(date);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  d.setHours(0, 0, 0, 0);
+  return d;
+}
+
+/* Kalenderwoche nach ISO 8601. */
+function isoWeek(date) {
+  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + 3);
+  const firstThursday = new Date(d.getFullYear(), 0, 4);
+  firstThursday.setDate(firstThursday.getDate() - ((firstThursday.getDay() + 6) % 7) + 3);
+  return 1 + Math.round((d - firstThursday) / (7 * 86400000));
+}
+
+/* ---------- Modell ---------- */
+
+const DEFAULTS = [
+  { name: "Vitamin B12", dose: "1 Lutschtablette", type: "weekly", times: ["07:00"], weekdays: [1], color: "red" },
+  { name: "Jod", dose: "1 Kapsel, 100 µg", type: "daily", times: ["08:00"], color: "blue" },
+  { name: "Omega-3", dose: "1 Kapsel", type: "daily", times: ["08:00"], color: "teal" },
+  { name: "Zink + Selen", dose: "1 Kapsel", type: "daily", times: ["12:30"], color: "violet" },
+  { name: "Vitamin D3 + K2 MK7", dose: "1 Tropfen, 5.000 IE + 200 µg", type: "interval", times: ["20:00"], every: 5, color: "orange" },
+  { name: "Magnesiumglycinat", dose: "75 mg", type: "daily", times: ["21:30"], color: "green" }
+];
+
+const uid = () => `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+
+function normalize(raw, i = 0) {
+  const type = ["daily", "multiple", "weekly", "interval"].includes(raw.type) ? raw.type : "daily";
+  let times = Array.isArray(raw.times) ? raw.times.filter(t => /^\d{2}:\d{2}$/.test(t)) : [];
+  if (!times.length) times = ["08:00"];
+  if (type !== "multiple") times = [times[0]];
+  return {
+    id: raw.id || uid(),
+    name: String(raw.name || "Unbenannt").slice(0, 80),
+    dose: String(raw.dose || "").slice(0, 80),
+    type,
+    times: [...new Set(times)].sort(),
+    weekdays: Array.isArray(raw.weekdays) && raw.weekdays.length
+      ? [...new Set(raw.weekdays.map(Number).filter(n => n >= 0 && n <= 6))].sort()
+      : (type === "weekly" ? [1] : []),
+    every: Math.min(365, Math.max(1, Number(raw.every) || 1)),
+    anchor: /^\d{4}-\d{2}-\d{2}$/.test(raw.anchor) ? raw.anchor : keyOf(new Date()),
+    since: /^\d{4}-\d{2}-\d{2}$/.test(raw.since) ? raw.since : keyOf(new Date()),
+    shifts: (Array.isArray(raw.shifts) ? raw.shifts : [])
+      .filter(s => s && /^\d{4}-\d{2}-\d{2}$/.test(s.from) && /^\d{4}-\d{2}-\d{2}$/.test(s.anchor))
+      .sort((a, b) => a.from.localeCompare(b.from)),
+    color: COLORS.includes(raw.color) ? raw.color
+      : (LEGACY_COLORS[raw.color] || COLORS[i % COLORS.length])
+  };
+}
+
+function seed() {
+  const today = keyOf(new Date());
+  return DEFAULTS.map((d, i) => normalize({ ...d, id: `seed-${i}`, anchor: today }, i));
+}
+
+/* Ab wann die App überhaupt benutzt wurde. Dient als Anlagedatum für
+   Einträge aus der Zeit vor diesem Feld. */
+function earliestActivity() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(KEY_LOG) || "{}");
+    const keys = Object.keys(parsed).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k)).sort();
+    if (keys.length) return keys[0];
+  } catch (e) { /* kein Verlauf */ }
+  return null;
+}
+
+function loadSupplements() {
+  const raw = localStorage.getItem(KEY_SUPP);
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        const fallback = earliestActivity() || keyOf(new Date());
+        const list = parsed.map((item, i) => normalize({ since: fallback, ...item }, i));
+        /* Fehlt das Anlagedatum, wird es einmal festgeschrieben. Ohne das
+           würde es bei jedem Start auf heute rutschen und nie ein
+           Nachzügler sichtbar werden. */
+        const incomplete = parsed.some(item => !item || !/^\d{4}-\d{2}-\d{2}$/.test(item.since));
+        if (incomplete) {
+          try { localStorage.setItem(KEY_SUPP, JSON.stringify(list)); } catch (e) { /* egal */ }
+        }
+        return list;
+      }
+    } catch (e) { /* fällt auf Migration zurück */ }
+  }
+  const migrated = migrateV2();
+  if (migrated) return migrated;
+
+  const seeded = seed();
+  try { localStorage.setItem(KEY_SUPP, JSON.stringify(seeded)); } catch (e) { /* egal */ }
+  return seeded;
+}
+
+/* Übernimmt Bestand aus der alten Version, falls vorhanden. */
+function migrateV2() {
+  const old = localStorage.getItem("pillo.supplements.v2");
+  if (!old) return null;
+  let list;
+  try { list = JSON.parse(old); } catch (e) { return null; }
+  if (!Array.isArray(list)) return null;
+
+  const log = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    const m = k && k.match(/^pillo\.done\.(\d{4}-\d{2}-\d{2})\.(.+?)-(\d{2}:\d{2})$/);
+    if (m && localStorage.getItem(k) === "1") {
+      (log[m[1]] = log[m[1]] || []).push(`${m[2]}@${m[3]}`);
+    }
+  }
+  const logDays = Object.keys(log).sort();
+  const since = logDays.length ? logDays[0] : keyOf(new Date());
+
+  const supplements = list.map((item, i) => normalize({
+    since,
+    id: item.id,
+    name: item.name,
+    dose: item.dose,
+    type: item.scheduleType === "multiple" ? "multiple" : item.scheduleType,
+    times: Array.isArray(item.times) && item.times.length ? item.times : [item.time],
+    weekdays: item.weekdays,
+    every: item.everyDays,
+    anchor: item.anchor,
+    color: COLORS[i % COLORS.length]
+  }, i));
+
+  localStorage.setItem(KEY_SUPP, JSON.stringify(supplements));
+  localStorage.setItem(KEY_LOG, JSON.stringify(log));
+  return supplements;
+}
+
+function loadLog() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(KEY_LOG) || "{}");
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      const clean = {};
+      for (const [k, v] of Object.entries(parsed)) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Array.isArray(v)) clean[k] = v.map(String);
+      }
+      return clean;
+    }
+  } catch (e) { /* leerer Verlauf */ }
+  return {};
+}
+
+/* Bewusst weggedrückte Nachzügler. Gleiche Form wie der Verlauf. */
+function loadSkipped() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(KEY_SKIP) || "{}");
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      const clean = {};
+      for (const [k, v] of Object.entries(parsed)) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Array.isArray(v)) clean[k] = v.map(String);
+      }
+      return clean;
+    }
+  } catch (e) { /* nichts weggedrückt */ }
+  return {};
+}
+
+const state = {
+  supplements: loadSupplements(),
+  log: loadLog(),
+  skipped: loadSkipped(),
+  shift: localStorage.getItem(KEY_SHIFT) === "off" ? "off" : "on",
+  mode: localStorage.getItem(KEY_MODE) === "week" ? "week" : "day",
+  view: new Date(),
+  editing: null,
+  draft: null,
+  toastTimer: null,
+  undo: null
+};
+
+let storageWarned = false;
+function persist() {
+  try {
+    localStorage.setItem(KEY_SUPP, JSON.stringify(state.supplements));
+    localStorage.setItem(KEY_LOG, JSON.stringify(state.log));
+    localStorage.setItem(KEY_SKIP, JSON.stringify(state.skipped));
+    localStorage.setItem(KEY_SHIFT, state.shift);
+  } catch (e) {
+    if (!storageWarned) {
+      storageWarned = true;
+      toast("Speichern fehlgeschlagen. Der Gerätespeicher ist voll.", null);
+    }
+  }
+}
+
+/* ---------- Planlogik ---------- */
+
+/* Wird ein Nachzügler nachgetragen, zählt der Rhythmus ab dem neuen Tag weiter.
+   Ältere Tage behalten ihren alten Anker, damit der Verlauf stimmig bleibt. */
+function anchorFor(item, dateKey) {
+  let anchor = item.anchor;
+  for (const shift of item.shifts || []) {
+    if (shift.from <= dateKey) anchor = shift.anchor;
+  }
+  return anchor;
+}
+
+function isDue(item, date) {
+  if (item.type === "daily" || item.type === "multiple") return true;
+  if (item.type === "weekly") return item.weekdays.includes(date.getDay());
+  if (item.type === "interval") {
+    const diff = daysBetween(anchorFor(item, keyOf(date)), keyOf(date));
+    return diff >= 0 && diff % item.every === 0;
+  }
+  return false;
+}
+
+function occurrences(date) {
+  const out = [];
+  for (const item of state.supplements) {
+    if (!isDue(item, date)) continue;
+    for (const time of item.times) out.push({ item, time, oid: `${item.id}@${time}` });
+  }
+  return out.sort((a, b) => a.time.localeCompare(b.time) || a.item.name.localeCompare(b.item.name, "de"));
+}
+
+function slotsFor(date) {
+  const map = new Map();
+  for (const occ of occurrences(date)) {
+    if (!map.has(occ.time)) map.set(occ.time, []);
+    map.get(occ.time).push(occ);
+  }
+  return [...map.entries()].map(([time, items]) => ({ time, items }));
+}
+
+const takenOn = k => state.log[k] || [];
+const isTaken = (k, oid) => takenOn(k).includes(oid);
+
+function setTaken(k, oid, value) {
+  const list = new Set(takenOn(k));
+  value ? list.add(oid) : list.delete(oid);
+  if (list.size) state.log[k] = [...list];
+  else delete state.log[k];
+  persist();
+}
+
+const skippedOn = k => state.skipped[k] || [];
+const isSkipped = (k, oid) => skippedOn(k).includes(oid);
+
+function setSkipped(k, oid, value) {
+  const list = new Set(skippedOn(k));
+  value ? list.add(oid) : list.delete(oid);
+  if (list.size) state.skipped[k] = [...list];
+  else delete state.skipped[k];
+  persist();
+}
+
+function ratioFor(date) {
+  const occ = occurrences(date);
+  const key = keyOf(date);
+  const done = occ.filter(o => isTaken(key, o.oid)).length;
+  return { done, total: occ.length };
+}
+
+function describe(item) {
+  if (item.type === "daily") return `täglich · ${item.times[0]}`;
+  if (item.type === "multiple") return `${item.times.length}× täglich · ${item.times.join(", ")}`;
+  if (item.type === "weekly") return `${item.weekdays.map(d => WEEKDAYS[d]).join(", ")} · ${item.times[0]}`;
+  return `alle ${item.every} Tage · ${item.times[0]}`;
+}
+
+function nextDue(item, from) {
+  for (let i = 1; i <= 400; i++) {
+    const probe = addDays(from, i);
+    if (isDue(item, probe)) return probe;
+  }
+  return null;
+}
+
+/* ---------- DOM-Helfer ---------- */
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+};
+const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg>';
+
+/* Offene Einnahme = Virus. Abgehakt = geräumtes Feld.
+   Der Virus wippt, solange er da ist, und verschwindet mit dem Haken. */
+const VIRUS_SVG = `
+<svg class="virus" viewBox="0 0 24 24" aria-hidden="true">
+  <path class="body" d="M12 2.2a3.1 3.1 0 0 1 3.1 3.1 3.1 3.1 0 0 1 3.6 3.6 3.1 3.1 0 0 1 0 6.2 3.1 3.1 0 0 1-3.6 3.6 3.1 3.1 0 0 1-6.2 0 3.1 3.1 0 0 1-3.6-3.6 3.1 3.1 0 0 1 0-6.2 3.1 3.1 0 0 1 3.6-3.6A3.1 3.1 0 0 1 12 2.2z" />
+  <circle class="white" cx="9.4" cy="10.6" r="2.3" />
+  <circle class="white" cx="14.6" cy="10.6" r="2.3" />
+  <circle class="pupil" cx="9.4" cy="11.1" r="1" />
+  <circle class="pupil" cx="14.6" cy="11.1" r="1" />
+  <path class="mouth" d="M9 15.6q3 2.6 6 0" />
+</svg>`;
+
+const CELL_SVG = `<span class="virus-wrap">${VIRUS_SVG}</span><span class="tick">${CHECK_SVG}</span>`;
+
+
+/* ---------- Nachzügler ---------- */
+
+/* Nicht tägliche Einnahmen sind es wert, nachgetragen zu werden — eine
+   Wochendosis holt man nach, die Tablette von gestern Abend nicht mehr. */
+const CATCHUP_DAYS = 30;
+const isCatchup = item => item.type === "weekly" || item.type === "interval";
+
+function missedEntries(date) {
+  const out = [];
+  for (const item of state.supplements) {
+    if (!isCatchup(item)) continue;
+    const pending = [];
+    for (let back = CATCHUP_DAYS; back >= 1; back--) {
+      const day = addDays(date, -back);
+      const key = keyOf(day);
+      if (key < item.since) continue;
+      if (!isDue(item, day)) continue;
+      for (const time of item.times) {
+        const oid = `${item.id}@${time}`;
+        if (isTaken(key, oid) || isSkipped(key, oid)) continue;
+        pending.push({ date: day, key, time, oid });
+      }
+    }
+    if (pending.length) out.push({ item, pending, latest: pending[pending.length - 1] });
+  }
+  return out;
+}
+
+/* Tägliches wird nicht nachgetragen, bekommt aber einen Hinweis am heutigen Eintrag. */
+function missedYesterday(item, time) {
+  if (isCatchup(item)) return false;
+  const day = addDays(new Date(), -1);
+  const key = keyOf(day);
+  if (key < item.since) return false;
+  if (!isDue(item, day)) return false;
+  const oid = `${item.id}@${time}`;
+  return !isTaken(key, oid) && !isSkipped(key, oid);
+}
+
+function snapshot() {
+  return {
+    log: structuredClone(state.log),
+    skipped: structuredClone(state.skipped),
+    supplements: structuredClone(state.supplements)
+  };
+}
+
+function restore(backup) {
+  state.log = backup.log;
+  state.skipped = backup.skipped;
+  state.supplements = backup.supplements;
+  persist();
+  render();
+}
+
+function catchUp(entry) {
+  const backup = snapshot();
+  const todayKey = keyOf(new Date());
+
+  setTaken(entry.latest.key, entry.latest.oid, true);
+  for (const p of entry.pending) {
+    if (p.oid !== entry.latest.oid || p.key !== entry.latest.key) setSkipped(p.key, p.oid, true);
+  }
+
+  let shifted = false;
+  if (entry.item.type === "interval" && state.shift === "on") {
+    const item = state.supplements.find(s => s.id === entry.item.id);
+    if (item) {
+      item.shifts = [...(item.shifts || []).filter(s => s.from !== todayKey), { from: todayKey, anchor: todayKey }]
+        .sort((a, b) => a.from.localeCompare(b.from));
+      shifted = true;
+    }
+  }
+
+  persist();
+  render();
+  if (navigator.vibrate) navigator.vibrate([12, 30, 12]);
+  toast(shifted
+    ? `${entry.item.name} nachgetragen. Der Rhythmus zählt ab heute.`
+    : `${entry.item.name} nachgetragen.`, () => restore(backup));
+}
+
+function dismissMiss(entry) {
+  const backup = snapshot();
+  for (const p of entry.pending) setSkipped(p.key, p.oid, true);
+  persist();
+  render();
+  toast(`${entry.item.name} abgehakt als durchgerutscht.`, () => restore(backup));
+}
+
+function renderMisses() {
+  const box = $("misses");
+  const list = $("missesList");
+  list.textContent = "";
+
+  const showing = state.mode === "day" && keyOf(state.view) === keyOf(new Date());
+  const entries = showing ? missedEntries(new Date()) : [];
+  box.hidden = entries.length === 0;
+  if (!entries.length) return;
+
+  const count = entries.reduce((sum, e) => sum + e.pending.length, 0);
+  $("missesSub").textContent = count === 1
+    ? "Einer ist durchgerutscht. Kein Drama."
+    : `${count} sind durchgerutscht. Kein Drama.`;
+
+  for (const entry of entries) {
+    const row = el("div", "miss");
+    row.style.setProperty("--c", `var(--c-${entry.item.color})`);
+    row.style.setProperty("--on-c", `var(--on-${entry.item.color})`);
+
+    const dot = el("span", "dot");
+    dot.setAttribute("aria-hidden", "true");
+    row.appendChild(dot);
+
+    const body = el("div");
+    body.appendChild(el("div", "miss-name", entry.item.name));
+    const when = `${WEEKDAYS_LONG[entry.latest.date.getDay()]}, ${fmtShort.format(entry.latest.date)} · ${entry.latest.time}`;
+    body.appendChild(el("div", "miss-when", entry.pending.length > 1
+      ? `${when} und ${entry.pending.length - 1} weitere`
+      : when));
+    row.appendChild(body);
+
+    const actions = el("div", "miss-actions");
+
+    const take = el("button", "btn tiny solid", "Nachholen");
+    take.type = "button";
+    take.setAttribute("aria-label", `${entry.item.name} nachtragen`);
+    take.addEventListener("click", () => catchUp(entry));
+    actions.appendChild(take);
+
+    const skip = el("button", "btn tiny", "Egal");
+    skip.type = "button";
+    skip.setAttribute("aria-label", `${entry.item.name} als durchgerutscht abhaken`);
+    skip.addEventListener("click", () => dismissMiss(entry));
+    actions.appendChild(skip);
+
+    row.appendChild(actions);
+    list.appendChild(row);
+  }
+}
+
+/* ---------- Kontext ---------- */
+
+function dayContext(date) {
+  const key = keyOf(date);
+  const todayK = keyOf(new Date());
+  const isToday = key === todayK;
+  const now = nowTime();
+  const occ = occurrences(date);
+  const done = occ.filter(o => isTaken(key, o.oid)).length;
+  return {
+    scope: "day",
+    isToday,
+    isFuture: daysBetween(todayK, key) > 0,
+    now, done, total: occ.length,
+    overdue: isToday ? occ.filter(o => o.time <= now && !isTaken(key, o.oid)).length : 0,
+    marks: occ.map(o => ({ oid: o.oid, color: o.item.color, taken: isTaken(key, o.oid) }))
+  };
+}
+
+function weekContext() {
+  const start = weekStart(state.view);
+  const todayK = keyOf(new Date());
+  let done = 0, total = 0;
+  const marks = [];
+  for (let i = 0; i < 7; i++) {
+    const day = dayContext(addDays(start, i));
+    done += day.done; total += day.total;
+    marks.push(...day.marks);
+  }
+  const offset = daysBetween(keyOf(start), todayK);
+  const current = offset >= 0 && offset <= 6;
+  return {
+    scope: "week",
+    isToday: current,
+    isFuture: daysBetween(todayK, keyOf(start)) > 0,
+    now: nowTime(), done, total, marks,
+    overdue: current ? dayContext(new Date()).overdue : 0
+  };
+}
+
+/* ---------- Kopf ---------- */
+
+function renderHeader(ctx) {
+  const today = new Date();
+
+  if (state.mode === "week") {
+    const start = weekStart(state.view);
+    const end = addDays(start, 6);
+    $("dateDay").textContent = `KW ${isoWeek(start)}`;
+    $("dateNum").textContent = `${fmtShort.format(start)} – ${fmtDate.format(end)}`;
+    $("jumpToday").textContent = "Diese Woche";
+    $("jumpToday").hidden = keyOf(weekStart(today)) === keyOf(start);
+    $("prevDay").setAttribute("aria-label", "Vorherige Woche");
+    $("nextDay").setAttribute("aria-label", "Nächste Woche");
+    $("previewNote").hidden = true;
+    $("nextDay").disabled = false;
+  } else {
+    const diff = daysBetween(keyOf(today), keyOf(state.view));
+    $("dateDay").textContent = diff === 0 ? "Heute" : diff === 1 ? "Morgen" : diff === -1 ? "Gestern" : WEEKDAYS_LONG[state.view.getDay()];
+    $("dateNum").textContent = (diff === 0 || Math.abs(diff) === 1 ? WEEKDAYS_LONG[state.view.getDay()] + ", " : "") + fmtDate.format(state.view);
+    $("jumpToday").textContent = "Heute";
+    $("jumpToday").hidden = diff === 0;
+    $("prevDay").setAttribute("aria-label", "Vorheriger Tag");
+    $("nextDay").setAttribute("aria-label", "Nächster Tag");
+    $("previewNote").hidden = diff <= 0;
+    $("nextDay").disabled = diff >= 365;
+  }
+
+  $("meterCount").textContent = `${ctx.done} / ${ctx.total}`;
+  $("meterLabel").textContent = !ctx.total ? "nichts geplant"
+    : ctx.isFuture ? "geplant"
+    : ctx.done === ctx.total ? "alles genommen"
+    : "genommen";
+  renderMeter(ctx);
+}
+
+/* Ein Segment je Einnahme, eingefärbt sobald sie genommen ist.
+   Bei sehr vielen Einnahmen wird daraus ein durchgehender Balken. */
+let meterScope = null;
+let meterTaken = new Set();
+
+function renderMeter(ctx) {
+  const track = $("meterTrack");
+  track.textContent = "";
+
+  /* Nur innerhalb desselben Zeitraums animieren — ein Datumssprung soll nicht
+     die halbe Leiste aufblitzen lassen. */
+  const scope = `${state.mode}:${keyOf(state.view)}`;
+  const known = scope === meterScope;
+  const taken = new Set(ctx.marks.filter(m => m.taken).map(m => m.oid));
+
+  if (ctx.total && ctx.marks.length <= 40) {
+    track.dataset.mode = "segments";
+    for (const mark of ctx.marks) {
+      const seg = el("span", "seg-mark");
+      if (mark.taken) {
+        seg.dataset.taken = "1";
+        seg.style.setProperty("--c", `var(--c-${mark.color})`);
+        if (known && !meterTaken.has(mark.oid) && !stillMedia.matches) seg.dataset.new = "1";
+      }
+      track.appendChild(seg);
+    }
+    meterScope = scope;
+    meterTaken = taken;
+    return;
+  }
+
+  track.dataset.mode = "bar";
+  meterScope = scope;
+  meterTaken = taken;
+  if (!ctx.total) return;
+  const bar = el("span", "seg-bar");
+  bar.style.width = `${Math.round((ctx.done / ctx.total) * 100)}%`;
+  track.appendChild(bar);
+}
+
+function renderStrip() {
+  const strip = $("strip");
+  strip.textContent = "";
+  const today = new Date();
+  const selected = keyOf(state.view);
+
+  for (let i = 29; i >= 0; i--) {
+    const date = addDays(today, -i);
+    const key = keyOf(date);
+    const { done, total } = ratioFor(date);
+    const btn = el("button");
+    btn.type = "button";
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    btn.setAttribute("aria-label", `${fmtShort.format(date)}: ${total ? `${done} von ${total} genommen` : "nichts geplant"}`);
+    if (!total) btn.dataset.none = "1";
+    if (total && done === total) btn.dataset.full = "1";
+    if (key === selected) btn.dataset.selected = "1";
+    if (i === 0) btn.dataset.today = "1";
+    const track = el("div", "bar-track");
+    const fill = el("div", "bar-fill");
+    fill.style.height = `${pct}%`;
+    track.appendChild(fill);
+    btn.appendChild(track);
+    btn.addEventListener("click", () => goto(date));
+    strip.appendChild(btn);
+  }
+}
+
+/* ---------- Tagesansicht ---------- */
+
+function renderDay(ctx) {
+  const day = $("day");
+  day.textContent = "";
+
+  const key = keyOf(state.view);
+  const slots = slotsFor(state.view);
+
+  $("empty").hidden = slots.length > 0;
+  if (!slots.length) {
+    $("emptyTitle").textContent = "Für diesen Tag ist nichts geplant.";
+    $("emptyText").textContent = state.supplements.length
+      ? "Prüfe den Rhythmus in den Einstellungen."
+      : "Lege in den Einstellungen ein Supplement an.";
+    return;
+  }
+
+  const now = ctx.now;
+  let nowPlaced = !ctx.isToday;
+
+  for (const slot of slots) {
+    if (!nowPlaced && slot.time > now) { day.appendChild(nowMarker(now)); nowPlaced = true; }
+
+    const wrap = el("div", "slot");
+    const part = daypart(slot.time);
+    wrap.style.setProperty("--dp", `var(--c-${part})`);
+    wrap.style.setProperty("--on-dp", `var(--on-${part})`);
+    if (ctx.isToday && slot.time <= now) wrap.classList.add("is-past");
+    const timeCell = el("div", "slot-time");
+    timeCell.appendChild(el("span", null, slot.time));
+    wrap.appendChild(timeCell);
+
+    const list = el("div", "slot-items");
+    for (const occ of slot.items) list.appendChild(itemRow(occ, key, ctx));
+    wrap.appendChild(list);
+    day.appendChild(wrap);
+  }
+
+  if (!nowPlaced) day.appendChild(nowMarker(now));
+}
+
+/* ---------- Wochenübersicht ---------- */
+
+function renderWeek() {
+  const box = $("weekView");
+  box.textContent = "";
+
+  const start = weekStart(state.view);
+  const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
+  const todayK = keyOf(new Date());
+
+  if (!state.supplements.length) {
+    box.appendChild(el("p", "week-note", "Noch keine Supplemente angelegt. Lege sie in den Einstellungen an."));
+    return;
+  }
+
+  const grid = el("div", "week-grid");
+  grid.appendChild(el("div", "week-corner"));
+
+  for (const date of days) {
+    const key = keyOf(date);
+    const head = el("button", "week-head");
+    head.type = "button";
+    if (key < todayK) head.dataset.past = "1";
+    if (key === todayK) head.dataset.today = "1";
+    head.appendChild(el("span", null, WEEKDAYS[date.getDay()]));
+    head.appendChild(el("b", null, String(date.getDate())));
+    head.setAttribute("aria-label", `${WEEKDAYS_LONG[date.getDay()]}, ${fmtShort.format(date)} öffnen`);
+    head.addEventListener("click", () => { setMode("day"); goto(date); });
+    grid.appendChild(head);
+  }
+
+  const sums = new Array(7).fill(0);
+
+  for (const item of state.supplements) {
+    const counts = days.map(d => (isDue(item, d) ? item.times.length : 0));
+    const weekTotal = counts.reduce((a, b) => a + b, 0);
+
+    const nameCell = el("div", "week-name");
+    nameCell.style.setProperty("--c", `var(--c-${item.color})`);
+    nameCell.style.setProperty("--on-c", `var(--on-${item.color})`);
+    const dot = el("span", "dot");
+    dot.setAttribute("aria-hidden", "true");
+    nameCell.appendChild(dot);
+
+    const label = el("div", "label");
+    label.appendChild(el("div", "n", item.name));
+    label.appendChild(el("div", "c", weekTotal ? `${weekTotal}× · ${item.times.join(", ")}` : "diese Woche nicht"));
+    nameCell.appendChild(label);
+    grid.appendChild(nameCell);
+
+    days.forEach((date, i) => {
+      const count = counts[i];
+      sums[i] += count;
+      const cell = el("div", "week-cell");
+      if (keyOf(date) < todayK) cell.dataset.past = "1";
+      cell.setAttribute("aria-label", `${item.name}, ${WEEKDAYS_LONG[date.getDay()]}: ${count ? `${count}×` : "nicht fällig"}`);
+
+      if (!count) {
+        cell.appendChild(el("span", "none"));
+      } else {
+        const marks = el("div", "marks");
+        marks.style.setProperty("--c", `var(--c-${item.color})`);
+        const shown = Math.min(count, 3);
+        for (let n = 0; n < shown; n++) marks.appendChild(el("span", "mark"));
+        if (count > 3) marks.appendChild(el("i", null, String(count)));
+        cell.appendChild(marks);
+      }
+      grid.appendChild(cell);
+    });
+  }
+
+  grid.appendChild(el("div", "week-sum-label", "Summe"));
+  for (const sum of sums) {
+    const cell = el("div", "week-sum", String(sum));
+    if (!sum) cell.dataset.zero = "1";
+    grid.appendChild(cell);
+  }
+
+  box.appendChild(grid);
+
+  const total = sums.reduce((a, b) => a + b, 0);
+  box.appendChild(el("p", "week-note",
+    `${total} Einheiten in dieser Woche. Ein Punkt ist eine Einnahme; tippe auf einen Wochentag, um ihn zu öffnen.`));
+}
+
+function nowMarker(time) {
+  const wrap = el("div", "now");
+  wrap.setAttribute("aria-hidden", "true");
+  wrap.appendChild(el("span", "now-time", time));
+  wrap.appendChild(el("span", "now-line"));
+  return wrap;
+}
+
+function itemRow(occ, key, ctx) {
+  const { item, time, oid } = occ;
+  const taken = isTaken(key, oid);
+
+  const row = el("div", "item");
+  row.dataset.taken = String(taken);
+  row.style.setProperty("--c", `var(--c-${item.color})`);
+  row.style.setProperty("--on-c", `var(--on-${item.color})`);
+
+  const dotSlot = el("span", "dot-slot");
+  const dot = el("span", "dot");
+  dot.setAttribute("aria-hidden", "true");
+  dotSlot.appendChild(dot);
+  row.appendChild(dotSlot);
+
+  const body = el("div");
+  const name = el("div", "item-name");
+  name.append(document.createTextNode(item.name));
+  if (!taken && ctx.isToday && time <= ctx.now) name.appendChild(el("span", "tag", "jetzt!"));
+  if (ctx.isToday && missedYesterday(item, time)) name.appendChild(el("span", "tag ghost late", "gestern nix"));
+  if (ctx.isFuture) name.appendChild(el("span", "tag ghost", "geplant"));
+  body.appendChild(name);
+
+  const bits = [];
+  if (item.dose) bits.push(item.dose);
+  if (item.type === "interval") {
+    bits.push(`alle ${item.every} Tage`);
+    const next = nextDue(item, state.view);
+    if (next) bits.push(`danach ${fmtShort.format(next)}`);
+  }
+  if (item.type === "weekly") bits.push(item.weekdays.map(d => WEEKDAYS[d]).join(", "));
+  if (bits.length) body.appendChild(el("div", "item-meta", bits.join(" · ")));
+  row.appendChild(body);
+
+  const check = el("button", "check");
+  check.type = "button";
+  check.setAttribute("role", "checkbox");
+  check.setAttribute("aria-checked", String(taken));
+  check.setAttribute("aria-label", `${item.name}, ${time}`);
+  check.innerHTML = `<span class="box">${CELL_SVG}</span>`;
+  if (ctx.isFuture) {
+    check.setAttribute("aria-disabled", "true");
+    check.addEventListener("click", () => toast("Abhaken geht erst am Tag selbst.", null));
+  } else {
+    check.addEventListener("click", () => toggle(key, occ, row, check));
+  }
+  row.appendChild(check);
+
+  return row;
+}
+
+/* Voller Tag: kurzer Bildschirmblitz plus Banner, wie beim Stage Clear. */
+function victory(scope) {
+  if (stillMedia.matches) return;
+
+  const flash = $("flash");
+  flash.hidden = false;
+  flash.style.animation = "none";
+  void flash.offsetWidth;
+  flash.style.animation = "";
+  setTimeout(() => { flash.hidden = true; }, 400);
+
+  const banner = $("banner");
+  $("bannerText").textContent = scope === "week" ? "WOCHE GESCHAFFT" : "TAG GESCHAFFT";
+  banner.hidden = false;
+  clearTimeout(victory.timer);
+  victory.timer = setTimeout(() => { banner.hidden = true; }, 1700);
+}
+
+/* ---------- Belohnung ---------- */
+
+/* Dr.-Mario-Vokabular: Aufblinken vor dem Verschwinden, fallende Kapseln,
+   Vierteldrehungen, Pixelfunken. Die Variante wechselt bei jedem Haken. */
+const ANIMS = ["clear", "drop", "spin", "flip", "jitter"];
+const SPARKS = { clear: 6, drop: 3, spin: 4, flip: 2, jitter: 5 };
+const HAPTICS = {
+  clear: [10, 30, 10, 30, 14],
+  drop: [22],
+  spin: [6, 18, 6, 18, 6, 18, 10],
+  flip: [10, 45, 12],
+  jitter: [6, 14, 6, 14, 6, 14, 16]
+};
+
+let lastAnim = null;
+
+function pickAnim() {
+  const pool = ANIMS.filter(a => a !== lastAnim);
+  lastAnim = pool[Math.floor(Math.random() * pool.length)];
+  return lastAnim;
+}
+
+/* Pixelfunken sternförmig aus der Mitte des Ankers. */
+function sparks(host, count, extra, spread) {
+  if (!host || stillMedia.matches) return;
+  const reach = spread || 24;
+  for (let i = 0; i < count; i++) {
+    const spark = el("span", extra ? `pop ${extra}` : "pop");
+    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.6;
+    const dist = reach * (0.55 + Math.random() * 0.5);
+    spark.style.setProperty("--dx", `${Math.round(Math.cos(angle) * dist)}px`);
+    spark.style.setProperty("--dy", `${Math.round(Math.sin(angle) * dist)}px`);
+    spark.style.animationDelay = `${i * 18}ms`;
+    host.appendChild(spark);
+    setTimeout(() => spark.remove(), 800);
+  }
+}
+
+/* Die eigentliche Show läuft groß und mittig über allem. */
+let stageTimer = null;
+
+function stageReward(anim, color) {
+  if (stillMedia.matches) return;
+
+  const stage = $("stage");
+  clearTimeout(stageTimer);
+  stage.textContent = "";
+  delete stage.dataset.anim;
+  stage.hidden = false;
+  stage.style.setProperty("--c", `var(--c-${color})`);
+  void stage.offsetWidth;
+  stage.dataset.anim = anim;
+
+  const cap = el("div", "stage-cap");
+  cap.appendChild(el("span", "stage-dot"));
+  stage.appendChild(cap);
+
+  sparks(cap, SPARKS[anim] * 2, null, 130);
+
+  stageTimer = setTimeout(() => {
+    stage.hidden = true;
+    stage.textContent = "";
+    delete stage.dataset.anim;
+  }, 720);
+}
+
+function celebrate(row, anim) {
+  if (stillMedia.matches) return;
+
+  delete row.dataset.anim;
+  row.classList.remove("is-wipe");
+  void row.offsetWidth;
+  row.dataset.anim = anim;
+  row.classList.add("is-wipe");
+  setTimeout(() => row.classList.remove("is-wipe"), 600);
+
+  const dot = row.querySelector(".dot");
+  const clear = () => { if (row.dataset.anim === anim) delete row.dataset.anim; };
+  if (dot) dot.addEventListener("animationend", clear, { once: true });
+  setTimeout(clear, 900);
+
+  sparks(row.querySelector(".dot-slot"), SPARKS[anim]);
+
+  /* Kettenreaktion: ist der ganze Zeitslot voll, pulst der Uhrzeit-Chip. */
+  const slot = row.closest(".slot");
+  if (slot) {
+    const open = [...slot.querySelectorAll(".check")].some(c => c.getAttribute("aria-checked") !== "true");
+    if (!open) {
+      slot.classList.add("is-chain");
+      setTimeout(() => slot.classList.remove("is-chain"), 1200);
+    }
+  }
+}
+
+function toggle(key, occ, row, check) {
+  const next = !isTaken(key, occ.oid);
+  setTaken(key, occ.oid, next);
+
+  /* Die Zeile wird an Ort und Stelle aktualisiert, sonst würde ein Neuaufbau
+     die laufende Animation sofort wegräumen. */
+  row.dataset.taken = String(next);
+  check.setAttribute("aria-checked", String(next));
+
+  const name = row.querySelector(".item-name");
+  const due = name && name.querySelector(".tag:not(.ghost)");
+  if (next && due) due.remove();
+  if (!next && !due && name && key === keyOf(new Date()) && occ.time <= nowTime()) {
+    name.appendChild(el("span", "tag", "jetzt!"));
+  }
+
+  const anim = next ? pickAnim() : null;
+  if (next) {
+    celebrate(row, anim);
+    stageReward(anim, occ.item.color);
+  } else {
+    delete row.dataset.anim;
+    row.classList.remove("is-wipe");
+  }
+  if (navigator.vibrate) navigator.vibrate(next ? HAPTICS[anim] : 6);
+
+  const ctx = state.mode === "week" ? weekContext() : dayContext(state.view);
+  const complete = next && ctx.total > 0 && ctx.done === ctx.total;
+
+  renderHeader(ctx);
+  renderStrip();
+  renderBrandMascot(ctx, complete);
+  if (complete) victory(ctx.scope);
+
+  $("liveRegion").textContent = `${occ.item.name} ${next ? "genommen" : "offen"}. ${ctx.done} von ${ctx.total}.`;
+}
+
+/* ---------- Maskottchen ---------- */
+
+/* Eine Kapsel am Ende der Zeitachse. Sie füllt sich mit dem Tagesfortschritt und
+   trägt den Zustand des Tages im Gesicht. Antippen nennt die genaue Zahl. */
+
+let clipSeq = 0;
+
+function mascotSvg(clipId) {
+  return `
+<svg class="mascot-svg" viewBox="0 0 100 60" aria-hidden="true">
+  <defs><clipPath id="${clipId}"><rect x="8" y="10" width="84" height="40" rx="20" /></clipPath></defs>
+  <g transform="rotate(-8 50 30)">
+    <rect class="mascot-fill" x="8" y="10" width="0" height="40" clip-path="url(#${clipId})" />
+    <rect class="mascot-shell" x="8" y="10" width="84" height="40" rx="20" />
+    <path class="mascot-seam" d="M50 10.8V49.2" />
+    <circle class="mascot-spark" cx="78" cy="24" r="3.4" />
+    <g class="face">
+      <g class="eyes eyes-open"><circle cx="22" cy="26" r="2.7" /><circle cx="36" cy="26" r="2.7" /></g>
+      <g class="eyes eyes-wide"><circle cx="22" cy="26" r="3.9" /><circle cx="36" cy="26" r="3.9" /></g>
+      <g class="eyes eyes-happy"><path d="M18.6 27.6q3.4-5 6.8 0" /><path d="M32.6 27.6q3.4-5 6.8 0" /></g>
+      <g class="eyes eyes-closed"><path d="M18.6 25.4q3.4 4.4 6.8 0" /><path d="M32.6 25.4q3.4 4.4 6.8 0" /></g>
+      <path class="mouth mouth-flat" d="M25.4 37h7.2" />
+      <path class="mouth mouth-smile" d="M24.4 35.2q4.6 5.2 9.2 0" />
+      <circle class="mouth mouth-o" cx="29" cy="37.4" r="2.5" />
+    </g>
+  </g>
+</svg>`;
+}
+
+function moodFor(ctx) {
+  if (ctx.isFuture || !ctx.total) return "sleep";
+  if (ctx.done === ctx.total) return "done";
+  if (ctx.overdue > 0) return "alert";
+  return "idle";
+}
+
+function statusFor(ctx, mood) {
+  const scope = ctx.scope === "week" ? "diese Woche" : "an diesem Tag";
+  if (!ctx.total) return `Nichts geplant ${scope}.`;
+  if (ctx.isFuture) return `Vorschau: ${ctx.total} ${ctx.total === 1 ? "Einheit" : "Einheiten"} geplant.`;
+  if (mood === "done") return ctx.scope === "week" ? "Die Woche ist vollständig." : "Der Tag ist abgeschlossen.";
+  if (mood === "alert") return `${ctx.done} von ${ctx.total} genommen, ${ctx.overdue} überfällig.`;
+  return `${ctx.done} von ${ctx.total} genommen.`;
+}
+
+function renderBrandMascot(ctx, cheer) {
+  const host = $("brandMascot");
+  host.textContent = "";
+
+  const mood = moodFor(ctx);
+  const status = statusFor(ctx, mood);
+
+  const btn = el("button", "mascot");
+  btn.type = "button";
+  btn.dataset.mood = mood;
+  btn.setAttribute("aria-label", `Stand: ${status}`);
+  btn.innerHTML = mascotSvg(`cap${++clipSeq}`);
+
+  const fill = btn.querySelector(".mascot-fill");
+  const target = ctx.total ? 84 * (ctx.done / ctx.total) : 0;
+  requestAnimationFrame(() => fill.setAttribute("width", String(target)));
+
+  btn.addEventListener("click", () => {
+    btn.classList.remove("is-tap");
+    void btn.offsetWidth;
+    btn.classList.add("is-tap");
+    setTimeout(() => btn.classList.remove("is-tap"), 520);
+    if (navigator.vibrate) navigator.vibrate(6);
+    toast(status, null);
+  });
+
+  host.appendChild(btn);
+
+  if (cheer && !stillMedia.matches) {
+    btn.classList.add("is-cheer");
+    sparks(btn, 7, "go");
+    setTimeout(() => btn.classList.remove("is-cheer"), 1400);
+  }
+}
+
+/* Gelegentliches Blinzeln, solange die Kapsel nicht schläft. */
+const stillMedia = window.matchMedia
+  ? window.matchMedia("(prefers-reduced-motion: reduce)")
+  : { matches: false };
+
+(function blinkLoop() {
+  setTimeout(() => {
+    if (!stillMedia.matches && !document.hidden) {
+      for (const m of document.querySelectorAll('.mascot:not([data-mood="sleep"])')) {
+        m.classList.add("is-blink");
+        setTimeout(() => m.classList.remove("is-blink"), 150);
+      }
+    }
+    blinkLoop();
+  }, 4200 + Math.random() * 4800);
+})();
+
+/* ---------- Toast ---------- */
+
+function toast(text, undo, label) {
+  clearTimeout(state.toastTimer);
+  $("toastText").textContent = text;
+  $("toastAction").textContent = label || "Rückgängig";
+  $("toastAction").hidden = !undo;
+  state.undo = undo;
+  $("toast").hidden = false;
+  state.toastTimer = setTimeout(hideToast, undo ? 7000 : 3200);
+}
+function hideToast() { $("toast").hidden = true; state.undo = null; }
+
+$("toastAction").addEventListener("click", () => {
+  const fn = state.undo;
+  hideToast();
+  if (fn) fn();
+});
+
+/* ---------- Navigation ---------- */
+
+function goto(date) {
+  state.view = new Date(date);
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+const stepSize = () => (state.mode === "week" ? 7 : 1);
+
+function setMode(mode) {
+  state.mode = mode === "week" ? "week" : "day";
+  try { localStorage.setItem(KEY_MODE, state.mode); } catch (e) { /* egal */ }
+  for (const btn of $("modes").querySelectorAll("button")) {
+    btn.setAttribute("aria-pressed", String(btn.dataset.mode === state.mode));
+  }
+  render();
+}
+
+$("modes").addEventListener("click", e => {
+  const btn = e.target.closest("button[data-mode]");
+  if (btn && btn.dataset.mode !== state.mode) setMode(btn.dataset.mode);
+});
+
+$("prevDay").addEventListener("click", () => goto(addDays(state.view, -stepSize())));
+$("nextDay").addEventListener("click", () => goto(addDays(state.view, stepSize())));
+$("jumpToday").addEventListener("click", () => goto(new Date()));
+
+document.addEventListener("keydown", e => {
+  if (!$("sheet").hidden) return;
+  if (e.target.matches("input, select, textarea")) return;
+  if (e.key === "ArrowLeft") goto(addDays(state.view, -stepSize()));
+  if (e.key === "ArrowRight") goto(addDays(state.view, stepSize()));
+});
+
+/* Tageswechsel und Jetzt-Linie nachziehen. */
+let lastKey = keyOf(new Date());
+let lastMinute = nowTime();
+setInterval(() => {
+  const k = keyOf(new Date());
+  const m = nowTime();
+  if (k !== lastKey) {
+    const wasToday = keyOf(state.view) === lastKey;
+    lastKey = k;
+    if (wasToday) state.view = new Date();
+    render();
+  } else if (m !== lastMinute) {
+    lastMinute = m;
+    if (state.mode === "day" && keyOf(state.view) === k) render();
+  }
+}, 20000);
+
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { lastKey = keyOf(new Date()); render(); } });
+
+/* ---------- Einstellungen ---------- */
+
+let lastFocus = null;
+
+function openSheet() {
+  lastFocus = document.activeElement;
+  $("sheet").hidden = false;
+  showList();
+  document.body.style.overflow = "hidden";
+  $("sheetClose").focus();
+}
+
+function closeSheet() {
+  $("sheet").hidden = true;
+  document.body.style.overflow = "";
+  state.editing = null;
+  render();
+  if (lastFocus) lastFocus.focus();
+}
+
+$("openSettings").addEventListener("click", openSheet);
+$("sheetClose").addEventListener("click", closeSheet);
+$("sheetBack").addEventListener("click", showList);
+
+document.addEventListener("keydown", e => {
+  if ($("sheet").hidden || e.key !== "Escape") return;
+  if (!$("paneEditor").hidden) showList(); else closeSheet();
+});
+
+/* Einfacher Fokus-Ring innerhalb des Sheets. */
+$("sheet").addEventListener("keydown", e => {
+  if (e.key !== "Tab") return;
+  const nodes = [...$("sheet").querySelectorAll('button:not([hidden]):not(:disabled), input:not(.sr), select, [href]')]
+    .filter(n => n.offsetParent !== null);
+  if (!nodes.length) return;
+  const first = nodes[0], last = nodes[nodes.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
+
+function showList() {
+  $("paneList").hidden = false;
+  $("paneEditor").hidden = true;
+  $("sheetBack").hidden = true;
+  $("sheetTitle").textContent = "Einstellungen";
+  state.editing = null;
+  renderSuppList();
+  $("sheet").querySelector(".sheet-body").scrollTop = 0;
+}
+
+function renderSuppList() {
+  const list = $("suppList");
+  list.textContent = "";
+
+  if (!state.supplements.length) {
+    list.appendChild(el("p", "note", "Noch nichts angelegt."));
+  }
+
+  for (const item of state.supplements) {
+    const row = el("button", "supp-row");
+    row.type = "button";
+    row.style.setProperty("--c", `var(--c-${item.color})`);
+    row.style.setProperty("--on-c", `var(--on-${item.color})`);
+    const dot = el("span", "dot");
+    dot.setAttribute("aria-hidden", "true");
+    row.appendChild(dot);
+    const body = el("div");
+    body.appendChild(el("div", "supp-name", item.name));
+    body.appendChild(el("div", "supp-meta", [item.dose, describe(item)].filter(Boolean).join(" · ")));
+    row.appendChild(body);
+    const chev = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    chev.setAttribute("viewBox", "0 0 24 24"); chev.setAttribute("fill", "none");
+    chev.setAttribute("stroke", "currentColor"); chev.setAttribute("stroke-width", "2");
+    chev.setAttribute("class", "chev"); chev.setAttribute("aria-hidden", "true");
+    chev.innerHTML = '<path d="M9 5l7 7-7 7"/>';
+    row.appendChild(chev);
+    row.addEventListener("click", () => openEditor(item.id));
+    list.appendChild(row);
+  }
+
+  const days = Object.keys(state.log).length;
+  $("dataStat").textContent = days
+    ? `${state.supplements.length} Supplemente, Verlauf über ${days} ${days === 1 ? "Tag" : "Tage"}.`
+    : `${state.supplements.length} Supplemente, noch kein Verlauf.`;
+}
+
+/* ---------- Editor ---------- */
+
+function openEditor(id) {
+  const existing = state.supplements.find(s => s.id === id);
+  state.editing = id || null;
+  state.draft = existing
+    ? structuredClone(existing)
+    : normalize({ name: "", dose: "", type: "daily", times: ["08:00"], color: COLORS[state.supplements.length % COLORS.length] }, state.supplements.length);
+  if (!existing) state.draft.name = "";
+
+  $("paneList").hidden = true;
+  $("paneEditor").hidden = false;
+  $("sheetBack").hidden = false;
+  $("sheetTitle").textContent = existing ? "Bearbeiten" : "Neu";
+  $("deleteWrap").hidden = !existing;
+
+  $("fName").value = state.draft.name;
+  $("fDose").value = state.draft.dose;
+  $("fTime").value = state.draft.times[0];
+  $("fEvery").value = state.draft.every;
+  $("fAnchor").value = state.draft.anchor;
+
+  renderTypeSeg();
+  renderDayPicker();
+  renderTimeList();
+  renderSwatches();
+  $("sheet").querySelector(".sheet-body").scrollTop = 0;
+  $("fName").focus();
+}
+
+function renderTypeSeg() {
+  for (const btn of $("segType").querySelectorAll("button")) {
+    btn.setAttribute("aria-pressed", String(btn.dataset.type === state.draft.type));
+  }
+  $("blockSingle").hidden = state.draft.type === "multiple";
+  $("blockMulti").hidden = state.draft.type !== "multiple";
+  $("blockWeekly").hidden = state.draft.type !== "weekly";
+  $("blockInterval").hidden = state.draft.type !== "interval";
+}
+
+$("segType").addEventListener("click", e => {
+  const btn = e.target.closest("button[data-type]");
+  if (!btn) return;
+  const prev = state.draft.type;
+  state.draft.type = btn.dataset.type;
+  if (btn.dataset.type === "multiple" && prev !== "multiple") {
+    state.draft.times = [...new Set([$("fTime").value || "08:00", "20:00"])];
+    renderTimeList();
+  }
+  if (btn.dataset.type === "weekly" && !state.draft.weekdays.length) {
+    state.draft.weekdays = [1];
+    renderDayPicker();
+  }
+  renderTypeSeg();
+});
+
+function renderDayPicker() {
+  const box = $("dayPicker");
+  box.textContent = "";
+  for (const d of [1, 2, 3, 4, 5, 6, 0]) {
+    const btn = el("button", null, WEEKDAYS[d]);
+    btn.type = "button";
+    btn.setAttribute("aria-pressed", String(state.draft.weekdays.includes(d)));
+    btn.setAttribute("aria-label", WEEKDAYS_LONG[d]);
+    btn.addEventListener("click", () => {
+      const set = new Set(state.draft.weekdays);
+      set.has(d) ? set.delete(d) : set.add(d);
+      state.draft.weekdays = [...set].sort();
+      renderDayPicker();
+    });
+    box.appendChild(btn);
+  }
+}
+
+function renderTimeList() {
+  const box = $("timeList");
+  box.textContent = "";
+  const times = state.draft.times.length ? state.draft.times : ["08:00"];
+
+  times.forEach((time, index) => {
+    const row = el("div", "time-row");
+    const input = document.createElement("input");
+    input.type = "time";
+    input.value = time;
+    input.setAttribute("aria-label", `Uhrzeit ${index + 1}`);
+    input.addEventListener("change", () => { state.draft.times[index] = input.value || "08:00"; });
+    row.appendChild(input);
+
+    const remove = el("button");
+    remove.type = "button";
+    remove.setAttribute("aria-label", `Uhrzeit ${time} entfernen`);
+    remove.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    remove.disabled = times.length < 2;
+    remove.addEventListener("click", () => {
+      state.draft.times.splice(index, 1);
+      renderTimeList();
+    });
+    row.appendChild(remove);
+    box.appendChild(row);
+  });
+}
+
+$("addTime").addEventListener("click", () => {
+  state.draft.times.push("12:00");
+  renderTimeList();
+});
+
+function renderSwatches() {
+  const box = $("swatches");
+  box.textContent = "";
+  for (const color of COLORS) {
+    const btn = el("button");
+    btn.type = "button";
+    btn.setAttribute("aria-pressed", String(state.draft.color === color));
+    btn.setAttribute("aria-label", `Farbe ${color}`);
+    const i = el("i");
+    i.style.setProperty("--c", `var(--c-${color})`);
+    btn.style.setProperty("--on-c", `var(--on-${color})`);
+    btn.appendChild(i);
+    btn.addEventListener("click", () => { state.draft.color = color; renderSwatches(); });
+    box.appendChild(btn);
+  }
+}
+
+$("cancelEdit").addEventListener("click", showList);
+
+$("paneEditor").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = $("fName").value.trim();
+  if (!name) { $("fName").focus(); toast("Gib dem Supplement einen Namen.", null); return; }
+
+  const draft = normalize({
+    ...state.draft,
+    name,
+    dose: $("fDose").value.trim(),
+    times: state.draft.type === "multiple" ? state.draft.times : [$("fTime").value || "08:00"],
+    every: $("fEvery").value,
+    anchor: $("fAnchor").value || keyOf(new Date())
+  }, state.supplements.length);
+
+  const index = state.supplements.findIndex(s => s.id === state.editing);
+  if (index >= 0) { draft.id = state.editing; state.supplements[index] = draft; }
+  else state.supplements.push(draft);
+
+  persist();
+  showList();
+  toast(`${draft.name} gespeichert.`, null);
+});
+
+$("deleteSupp").addEventListener("click", () => {
+  const index = state.supplements.findIndex(s => s.id === state.editing);
+  if (index < 0) return;
+  const [removed] = state.supplements.splice(index, 1);
+  persist();
+  showList();
+  toast(`${removed.name} gelöscht.`, () => {
+    state.supplements.splice(index, 0, removed);
+    persist();
+    renderSuppList();
+    render();
+  });
+});
+
+$("addSupp").addEventListener("click", () => openEditor(null));
+
+/* ---------- Export / Import ---------- */
+
+$("exportBtn").addEventListener("click", () => {
+  const payload = {
+    app: "pillo", version: 4, exported: new Date().toISOString(),
+    supplements: state.supplements, log: state.log, skipped: state.skipped,
+    settings: { shift: state.shift }
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `pillo-${keyOf(new Date())}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  toast("Datei exportiert.", null);
+});
+
+$("importBtn").addEventListener("click", () => $("importFile").click());
+
+$("importFile").addEventListener("change", async e => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!data || !Array.isArray(data.supplements)) throw new Error("format");
+
+    const backup = snapshot();
+    const prevShift = state.shift;
+    state.supplements = data.supplements.map(normalize);
+    state.log = {};
+    if (data.log && typeof data.log === "object") {
+      for (const [k, v] of Object.entries(data.log)) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Array.isArray(v)) state.log[k] = v.map(String);
+      }
+    }
+    state.skipped = {};
+    if (data.skipped && typeof data.skipped === "object") {
+      for (const [k, v] of Object.entries(data.skipped)) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Array.isArray(v)) state.skipped[k] = v.map(String);
+      }
+    }
+    if (data.settings && (data.settings.shift === "on" || data.settings.shift === "off")) {
+      applyShift(data.settings.shift);
+    }
+
+    persist();
+    renderSuppList();
+    render();
+    toast(`${state.supplements.length} Supplemente importiert.`, () => {
+      applyShift(prevShift);
+      restore(backup);
+      renderSuppList();
+    });
+  } catch (err) {
+    toast("Die Datei ließ sich nicht lesen. Erwartet wird ein Pillo-Export.", null);
+  }
+});
+
+/* ---------- Start ---------- */
+
+function render() {
+  const ctx = state.mode === "week" ? weekContext() : dayContext(state.view);
+  const week = state.mode === "week";
+
+  renderHeader(ctx);
+  renderStrip();
+  renderBrandMascot(ctx);
+
+  $("stripWrap").hidden = week;
+  $("day").hidden = week;
+  $("weekView").hidden = !week;
+
+  renderMisses();
+
+  if (week) {
+    $("empty").hidden = true;
+    renderWeek();
+  } else {
+    renderDay(ctx);
+  }
+}
+
+applyShift(state.shift);
+setMode(state.mode);
+
+if ("serviceWorker" in navigator) {
+  let reloading = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (reloading) return;
+    reloading = true;
+    location.reload();
+  });
+
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").then(reg => {
+      const offer = worker => toast("Neue Version verfügbar.", () => worker.postMessage({ type: "SKIP_WAITING" }), "Neu laden");
+      if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
+      reg.addEventListener("updatefound", () => {
+        const sw = reg.installing;
+        if (!sw) return;
+        sw.addEventListener("statechange", () => {
+          if (sw.state === "installed" && navigator.serviceWorker.controller) offer(sw);
+        });
+      });
+    }).catch(() => {});
+  });
+}
+})();
+</script>
+</body>
+</html>
