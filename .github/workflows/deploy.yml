@@ -22,6 +22,7 @@ jobs:
           username: ${{ secrets.FTP_USER }}
           password: ${{ secrets.FTP_PASS }}
           protocol: ftps
+          log-level: verbose
           server-dir: ./
           exclude: |
             **/.git*
