@@ -1780,22 +1780,27 @@ const CELL_SVG = `<span class="virus-wrap">${VIRUS_SVG}</span><span class="tick"
 const CATCHUP_DAYS = 30;
 const isCatchup = item => item.type === "weekly" || item.type === "interval";
 
+/* Nachholen lohnt nur für den letzten Termin vor heute und nur, solange der nächste
+   Termin noch nicht erreicht ist. Ist heute wieder Fälligkeitstag, ist der verpasste
+   Termin überholt; ältere Termine sind es ohnehin, denn nach ihnen kam schon einer. */
 function missedEntries(date) {
   const out = [];
   for (const item of state.supplements) {
     if (!isCatchup(item)) continue;
-    const pending = [];
-    for (let back = CATCHUP_DAYS; back >= 1; back--) {
+    if (isDue(item, date)) continue;
+
+    let last = null;
+    for (let back = 1; back <= CATCHUP_DAYS; back++) {
       const day = addDays(date, -back);
       const key = keyOf(day);
-      if (key < item.since) continue;
-      if (!isDue(item, day)) continue;
-      for (const time of item.times) {
-        const oid = `${item.id}@${time}`;
-        if (isTaken(key, oid) || isSkipped(key, oid)) continue;
-        pending.push({ date: day, key, time, oid });
-      }
+      if (key < item.since) break;
+      if (isDue(item, day)) { last = { day, key }; break; }
     }
+    if (!last) continue;
+
+    const pending = item.times
+      .map(time => ({ date: last.day, key: last.key, time, oid: `${item.id}@${time}` }))
+      .filter(p => !isTaken(p.key, p.oid) && !isSkipped(p.key, p.oid));
     if (pending.length) out.push({ item, pending, latest: pending[pending.length - 1] });
   }
   return out;

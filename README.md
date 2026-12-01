@@ -205,19 +205,22 @@ Nicht tägliche Einnahmen sind es wert, nachgetragen zu werden — eine Wochendo
 nach, die Tablette von gestern Abend meist nicht mehr. Die App behandelt beide Fälle
 verschieden.
 
-Wochen- und Intervalleinnahmen, die einen Tag oder länger zurückliegen und weder
-abgehakt noch weggedrückt sind, erscheinen ab dem Folgetag als Karte über der
-Tagesliste: „Verpasst“, darunter die Zahl der nicht abgehakten Einnahmen. Je Supplement
-eine Zeile mit Wochentag, Datum und Uhrzeit des jüngsten offenen Termins, dazu zwei
-Knöpfe:
+Wochen- und Intervalleinnahmen, deren letzter Termin vor heute weder abgehakt noch
+ausgelassen wurde, erscheinen als Karte über der Tagesliste: „Verpasst“, darunter die
+Zahl der nicht abgehakten Einnahmen. Je Supplement eine Zeile mit Wochentag, Datum und
+Uhrzeit des verpassten Termins, dazu zwei Knöpfe:
 
-- Nachholen — trägt den jüngsten verpassten Termin als genommen nach; ältere offene
-  Termine desselben Supplements gelten damit als erledigt. Bei Intervalleinnahmen fragt
+- Nachholen — trägt den verpassten Termin als genommen nach. Bei Intervalleinnahmen fragt
   die App vorher, ob das Intervall angepasst werden soll (siehe unten).
-- Auslassen — markiert alle offenen Termine dieses Supplements als ausgelassen
+- Auslassen — markiert den verpassten Termin als ausgelassen
 
 Beides ist rückgängig zu machen. Die Karte erscheint nur in der Tagesansicht und nur am
 heutigen Datum; der Rückblick reicht 30 Tage.
+
+Angeboten wird nur der letzte Termin vor heute, und nur solange der nächste Termin noch
+nicht erreicht ist. Ist heute wieder Fälligkeitstag, entfällt die Karte: dann gilt die
+heutige Einnahme, nachholen wäre eine doppelte Dosis. Ältere offene Termine erscheinen
+nie, weil nach ihnen schon ein weiterer Termin lag.
 
 Tägliche Einnahmen bekommen stattdessen nur einen Hinweis am heutigen Eintrag:
 „gestern nicht abgehakt“. Kein Knopf, keine Aktion — er verschwindet von selbst.
