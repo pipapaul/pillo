@@ -1,4 +1,4 @@
-const VERSION = "pillo-v4.0.0";
+const VERSION = "pillo-v4.0.1";
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
 

@@ -1638,6 +1638,7 @@ const state = {
   mode: localStorage.getItem(KEY_MODE) === "week" ? "week" : "day",
   view: new Date(),
   editing: null,
+  editAnchor: null,
   draft: null,
   toastTimer: null,
   undo: null
@@ -1827,18 +1828,22 @@ function catchUp(entry) {
   const backup = snapshot();
   const todayKey = keyOf(new Date());
 
-  setTaken(entry.latest.key, entry.latest.oid, true);
-  for (const p of entry.pending) {
-    if (p.oid !== entry.latest.oid || p.key !== entry.latest.key) setSkipped(p.key, p.oid, true);
-  }
+  /* Mit „Ab heute“ wird die Einnahme auf heute gebucht: der Rhythmus beginnt heute neu,
+     heute ist damit Fälligkeitstag und muss als genommen gelten. Sonst steht der Eintrag
+     direkt nach dem Nachtragen wieder offen in der Liste. Ohne Verschiebung zählt die
+     Einnahme für den verpassten Termin. */
+  const item = state.supplements.find(s => s.id === entry.item.id);
+  const shifted = !!item && item.type === "interval" && state.shift === "on";
 
-  let shifted = false;
-  if (entry.item.type === "interval" && state.shift === "on") {
-    const item = state.supplements.find(s => s.id === entry.item.id);
-    if (item) {
-      item.shifts = [...(item.shifts || []).filter(s => s.from !== todayKey), { from: todayKey, anchor: todayKey }]
-        .sort((a, b) => a.from.localeCompare(b.from));
-      shifted = true;
+  if (shifted) {
+    for (const p of entry.pending) setSkipped(p.key, p.oid, true);
+    item.shifts = [...(item.shifts || []).filter(s => s.from !== todayKey), { from: todayKey, anchor: todayKey }]
+      .sort((a, b) => a.from.localeCompare(b.from));
+    setTaken(todayKey, entry.latest.oid, true);
+  } else {
+    setTaken(entry.latest.key, entry.latest.oid, true);
+    for (const p of entry.pending) {
+      if (p.oid !== entry.latest.oid || p.key !== entry.latest.key) setSkipped(p.key, p.oid, true);
     }
   }
 
@@ -2664,7 +2669,9 @@ function openEditor(id) {
   $("fDose").value = state.draft.dose;
   $("fTime").value = state.draft.times[0];
   $("fEvery").value = state.draft.every;
-  $("fAnchor").value = state.draft.anchor;
+  /* Angezeigt wird der heute gültige Anker, also inklusive Verschiebungen durch Nachtragen. */
+  state.editAnchor = anchorFor(state.draft, keyOf(new Date()));
+  $("fAnchor").value = state.editAnchor;
 
   renderTypeSeg();
   renderDayPicker();
@@ -2775,13 +2782,20 @@ $("paneEditor").addEventListener("submit", e => {
   const name = $("fName").value.trim();
   if (!name) { $("fName").focus(); toast("Gib dem Supplement einen Namen.", null); return; }
 
+  /* Neues Startdatum ersetzt den Anker samt aller Verschiebungen; sonst würde eine
+     ältere Verschiebung das eingegebene Datum überstimmen. Unverändert bleibt alles,
+     wie es war. */
+  const anchorInput = $("fAnchor").value || keyOf(new Date());
+  const anchorChanged = anchorInput !== state.editAnchor;
+
   const draft = normalize({
     ...state.draft,
     name,
     dose: $("fDose").value.trim(),
     times: state.draft.type === "multiple" ? state.draft.times : [$("fTime").value || "08:00"],
     every: $("fEvery").value,
-    anchor: $("fAnchor").value || keyOf(new Date())
+    anchor: anchorChanged ? anchorInput : state.draft.anchor,
+    shifts: anchorChanged ? [] : state.draft.shifts
   }, state.supplements.length);
 
   const index = state.supplements.findIndex(s => s.id === state.editing);
