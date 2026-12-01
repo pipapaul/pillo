@@ -842,6 +842,22 @@ main { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
 .editor-actions .btn { flex: 1; }
 .editor-foot { margin-top: 1.25rem; }
 
+/* ---------- Rückfrage ---------- */
+
+.ask {
+  width: min(calc(100% - 2 * var(--gutter)), 24rem); max-width: none;
+  padding: 1.25rem; margin: auto;
+  background: var(--panel); color: var(--ink);
+  border: var(--bw) solid var(--line); border-radius: var(--r); box-shadow: var(--sh3);
+}
+.ask::backdrop { background: rgba(12, 12, 36, .55); }
+.ask-eyebrow { margin: 0 0 .5rem; font-size: .8125rem; font-weight: 700; color: var(--muted); }
+.ask-title { margin: 0; font-family: var(--pixel); font-size: .75rem; line-height: 1.5; text-transform: uppercase; }
+.ask-text { margin: .75rem 0 0; font-size: .9375rem; font-weight: 700; }
+.ask-note { margin: .25rem 0 0; font-size: .8125rem; color: var(--muted); }
+.ask-actions { display: flex; gap: .625rem; margin-top: 1.25rem; }
+.ask-actions .btn { flex: 1; }
+
 /* ---------- Toast ---------- */
 
 .toast {
@@ -1130,6 +1146,9 @@ main { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
   padding-left: .75rem;
 }
 :root[data-skin="riso"] .misses-head { padding: 0 0 .5rem; }
+:root[data-skin="riso"] .ask { border-width: 1px; border-radius: .75rem; box-shadow: none; }
+:root[data-skin="riso"] .ask-title { font-family: var(--sans); font-size: 1.125rem; font-weight: 600; text-transform: none; }
+:root[data-skin="riso"] .ask-text { font-weight: 500; }
 :root[data-skin="riso"] .misses-title {
   background: none; border: 0; padding: 0; color: var(--muted);
   font-size: .6875rem; letter-spacing: .14em;
@@ -1230,15 +1249,6 @@ main { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
       </div>
 
       <div class="group">
-        <div class="group-label">Nachzügler</div>
-        <div class="seg" id="shiftSeg" role="group" aria-label="Rhythmus nach dem Nachtragen">
-          <button type="button" data-shift="on" aria-pressed="true">Ab heute</button>
-          <button type="button" data-shift="off" aria-pressed="false">Wie geplant</button>
-        </div>
-        <p class="note">Betrifft Einnahmen im Intervall. „Ab heute“ zählt den Rhythmus vom Tag des Nachtragens weiter, damit der nächste Abstand nicht kürzer wird. „Wie geplant“ lässt den ursprünglichen Takt stehen.</p>
-      </div>
-
-      <div class="group">
         <div class="group-label">Stil</div>
         <div class="seg" id="skinSeg" role="group" aria-label="Stil">
           <button type="button" data-skin="arcade" aria-pressed="true">Arcade</button>
@@ -1270,7 +1280,7 @@ main { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
 
       <div class="group">
         <div class="group-label">Version</div>
-        <p class="note" id="versionNote">Pillo 3.0 — offline nutzbar.</p>
+        <p class="note" id="versionNote">Pillo 4.1 — offline nutzbar.</p>
       </div>
     </div>
 
@@ -1343,6 +1353,19 @@ main { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
 <div class="flash" id="flash" hidden></div>
 <div class="banner" id="banner" hidden><span id="bannerText">TAG GESCHAFFT</span></div>
 
+<dialog class="ask" id="askDialog" aria-labelledby="askTitle" aria-describedby="askText askNote">
+  <form method="dialog">
+    <p class="ask-eyebrow" id="askEyebrow"></p>
+    <h2 class="ask-title" id="askTitle">Intervall anpassen?</h2>
+    <p class="ask-text" id="askText"></p>
+    <p class="ask-note" id="askNote"></p>
+    <div class="ask-actions">
+      <button class="btn" value="keep">Nicht anpassen</button>
+      <button class="btn solid" value="adjust">Anpassen</button>
+    </div>
+  </form>
+</dialog>
+
 <div class="toast" id="toast" hidden>
   <span id="toastText"></span>
   <button id="toastAction" type="button">Rückgängig</button>
@@ -1358,7 +1381,6 @@ const KEY_MODE = "pillo.v3.mode";
 const KEY_THEME = "pillo.v3.theme";
 const KEY_SKIN = "pillo.v3.skin";
 const KEY_SKIP = "pillo.v3.skipped";
-const KEY_SHIFT = "pillo.v3.shift";
 
 /* ---------- Stil und Farbschema ---------- */
 
@@ -1412,22 +1434,6 @@ function syncThemeColor() {
 
 applySkin(localStorage.getItem(KEY_SKIN) || "arcade");
 applyTheme(localStorage.getItem(KEY_THEME) || "auto");
-
-function applyShift(value) {
-  state.shift = value === "off" ? "off" : "on";
-  try { localStorage.setItem(KEY_SHIFT, state.shift); } catch (e) { /* egal */ }
-  const seg = document.getElementById("shiftSeg");
-  if (seg) {
-    for (const btn of seg.querySelectorAll("button")) {
-      btn.setAttribute("aria-pressed", String(btn.dataset.shift === state.shift));
-    }
-  }
-}
-
-document.getElementById("shiftSeg").addEventListener("click", e => {
-  const btn = e.target.closest("button[data-shift]");
-  if (btn) applyShift(btn.dataset.shift);
-});
 
 document.getElementById("skinSeg").addEventListener("click", e => {
   const btn = e.target.closest("button[data-skin]");
@@ -1634,7 +1640,6 @@ const state = {
   supplements: loadSupplements(),
   log: loadLog(),
   skipped: loadSkipped(),
-  shift: localStorage.getItem(KEY_SHIFT) === "off" ? "off" : "on",
   mode: localStorage.getItem(KEY_MODE) === "week" ? "week" : "day",
   view: new Date(),
   editing: null,
@@ -1650,7 +1655,6 @@ function persist() {
     localStorage.setItem(KEY_SUPP, JSON.stringify(state.supplements));
     localStorage.setItem(KEY_LOG, JSON.stringify(state.log));
     localStorage.setItem(KEY_SKIP, JSON.stringify(state.skipped));
-    localStorage.setItem(KEY_SHIFT, state.shift);
   } catch (e) {
     if (!storageWarned) {
       storageWarned = true;
@@ -1824,16 +1828,17 @@ function restore(backup) {
   render();
 }
 
-function catchUp(entry) {
+const inDays = n => n === 0 ? "heute" : n === 1 ? "morgen" : `in ${n} Tagen`;
+
+/* Nachholen. Bei Intervalleinnahmen fragt die App, ob der Rhythmus ab heute neu zählen
+   soll. Mit Anpassung wird die Einnahme auf heute gebucht: heute ist dann Fälligkeitstag
+   und muss als genommen gelten, sonst stünde der Eintrag sofort wieder offen in der Liste.
+   Ohne Anpassung zählt die Einnahme für den verpassten Termin, der Takt bleibt stehen. */
+function catchUp(entry, adjust) {
   const backup = snapshot();
   const todayKey = keyOf(new Date());
-
-  /* Mit „Ab heute“ wird die Einnahme auf heute gebucht: der Rhythmus beginnt heute neu,
-     heute ist damit Fälligkeitstag und muss als genommen gelten. Sonst steht der Eintrag
-     direkt nach dem Nachtragen wieder offen in der Liste. Ohne Verschiebung zählt die
-     Einnahme für den verpassten Termin. */
   const item = state.supplements.find(s => s.id === entry.item.id);
-  const shifted = !!item && item.type === "interval" && state.shift === "on";
+  const shifted = !!item && adjust;
 
   if (shifted) {
     for (const p of entry.pending) setSkipped(p.key, p.oid, true);
@@ -1851,16 +1856,45 @@ function catchUp(entry) {
   render();
   if (navigator.vibrate) navigator.vibrate([12, 30, 12]);
   toast(shifted
-    ? `${entry.item.name} nachgetragen. Der Rhythmus zählt ab heute.`
+    ? `${entry.item.name} nachgetragen. Nächste Einnahme ${inDays(entry.item.every)}.`
     : `${entry.item.name} nachgetragen.`, () => restore(backup));
 }
+
+function askCatchUp(entry, opener) {
+  const item = entry.item;
+  if (item.type !== "interval") { catchUp(entry, false); return; }
+
+  const today = new Date();
+  const planned = isDue(item, today) ? 0 : daysBetween(keyOf(today), keyOf(nextDue(item, today)));
+  /* Ändert die Anpassung nichts, gibt es auch nichts zu fragen. */
+  if (planned === item.every) { catchUp(entry, false); return; }
+
+  const dialog = $("askDialog");
+  $("askEyebrow").textContent = `${item.name} nachholen`;
+  $("askText").textContent = `Nächste Einnahme ${inDays(item.every)}`;
+  $("askNote").textContent = `Ohne Anpassung ${inDays(planned)}.`;
+  dialog.returnValue = "";
+  dialog.onclose = () => {
+    if (dialog.returnValue === "adjust") catchUp(entry, true);
+    else if (dialog.returnValue === "keep") catchUp(entry, false);
+    else if (opener && opener.isConnected) opener.focus();
+  };
+  dialog.showModal();
+}
+
+/* Tipp neben das Fenster bricht ab. */
+$("askDialog").addEventListener("click", e => {
+  if (e.target === e.currentTarget) e.currentTarget.close("");
+});
 
 function dismissMiss(entry) {
   const backup = snapshot();
   for (const p of entry.pending) setSkipped(p.key, p.oid, true);
   persist();
   render();
-  toast(`${entry.item.name} abgehakt als durchgerutscht.`, () => restore(backup));
+  toast(entry.pending.length === 1
+    ? `${entry.item.name}: verpasste Einnahme ausgelassen.`
+    : `${entry.item.name}: ${entry.pending.length} verpasste Einnahmen ausgelassen.`, () => restore(backup));
 }
 
 function renderMisses() {
@@ -1875,8 +1909,8 @@ function renderMisses() {
 
   const count = entries.reduce((sum, e) => sum + e.pending.length, 0);
   $("missesSub").textContent = count === 1
-    ? "Einer ist durchgerutscht. Kein Drama."
-    : `${count} sind durchgerutscht. Kein Drama.`;
+    ? "Eine Einnahme wurde nicht abgehakt."
+    : `${count} Einnahmen wurden nicht abgehakt.`;
 
   for (const entry of entries) {
     const row = el("div", "miss");
@@ -1900,12 +1934,12 @@ function renderMisses() {
     const take = el("button", "btn tiny solid", "Nachholen");
     take.type = "button";
     take.setAttribute("aria-label", `${entry.item.name} nachtragen`);
-    take.addEventListener("click", () => catchUp(entry));
+    take.addEventListener("click", () => askCatchUp(entry, take));
     actions.appendChild(take);
 
-    const skip = el("button", "btn tiny", "Egal");
+    const skip = el("button", "btn tiny", "Auslassen");
     skip.type = "button";
-    skip.setAttribute("aria-label", `${entry.item.name} als durchgerutscht abhaken`);
+    skip.setAttribute("aria-label", `${entry.item.name}: verpasste Einnahme auslassen`);
     skip.addEventListener("click", () => dismissMiss(entry));
     actions.appendChild(skip);
 
@@ -2211,8 +2245,8 @@ function itemRow(occ, key, ctx) {
   const body = el("div");
   const name = el("div", "item-name");
   name.append(document.createTextNode(item.name));
-  if (!taken && ctx.isToday && time <= ctx.now) name.appendChild(el("span", "tag", "jetzt!"));
-  if (ctx.isToday && missedYesterday(item, time)) name.appendChild(el("span", "tag ghost late", "gestern nix"));
+  if (!taken && ctx.isToday && time <= ctx.now) name.appendChild(el("span", "tag", "fällig"));
+  if (ctx.isToday && missedYesterday(item, time)) name.appendChild(el("span", "tag ghost late", "gestern nicht abgehakt"));
   if (ctx.isFuture) name.appendChild(el("span", "tag ghost", "geplant"));
   body.appendChild(name);
 
@@ -2235,7 +2269,7 @@ function itemRow(occ, key, ctx) {
   check.innerHTML = `<span class="box">${CELL_SVG}</span>`;
   if (ctx.isFuture) {
     check.setAttribute("aria-disabled", "true");
-    check.addEventListener("click", () => toast("Abhaken geht erst am Tag selbst.", null));
+    check.addEventListener("click", () => toast("Abhaken ist erst am Tag selbst möglich.", null));
   } else {
     check.addEventListener("click", () => toggle(key, occ, row, check));
   }
@@ -2369,7 +2403,7 @@ function toggle(key, occ, row, check) {
   const due = name && name.querySelector(".tag:not(.ghost)");
   if (next && due) due.remove();
   if (!next && !due && name && key === keyOf(new Date()) && occ.time <= nowTime()) {
-    name.appendChild(el("span", "tag", "jetzt!"));
+    name.appendChild(el("span", "tag", "fällig"));
   }
 
   const anim = next ? pickAnim() : null;
@@ -2828,8 +2862,7 @@ $("addSupp").addEventListener("click", () => openEditor(null));
 $("exportBtn").addEventListener("click", () => {
   const payload = {
     app: "pillo", version: 4, exported: new Date().toISOString(),
-    supplements: state.supplements, log: state.log, skipped: state.skipped,
-    settings: { shift: state.shift }
+    supplements: state.supplements, log: state.log, skipped: state.skipped
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
@@ -2854,7 +2887,6 @@ $("importFile").addEventListener("change", async e => {
     if (!data || !Array.isArray(data.supplements)) throw new Error("format");
 
     const backup = snapshot();
-    const prevShift = state.shift;
     state.supplements = data.supplements.map(normalize);
     state.log = {};
     if (data.log && typeof data.log === "object") {
@@ -2868,15 +2900,11 @@ $("importFile").addEventListener("change", async e => {
         if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Array.isArray(v)) state.skipped[k] = v.map(String);
       }
     }
-    if (data.settings && (data.settings.shift === "on" || data.settings.shift === "off")) {
-      applyShift(data.settings.shift);
-    }
 
     persist();
     renderSuppList();
     render();
     toast(`${state.supplements.length} Supplemente importiert.`, () => {
-      applyShift(prevShift);
       restore(backup);
       renderSuppList();
     });
@@ -2909,7 +2937,6 @@ function render() {
   }
 }
 
-applyShift(state.shift);
 setMode(state.mode);
 
 if ("serviceWorker" in navigator) {

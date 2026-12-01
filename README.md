@@ -1,4 +1,4 @@
-# Pillo 4.0
+# Pillo 4.1
 
 Tagesplan für Supplemente. Eine Datei, keine Abhängigkeiten, offline nutzbar, alle Daten
 auf dem Gerät.
@@ -207,38 +207,45 @@ verschieden.
 
 Wochen- und Intervalleinnahmen, die einen Tag oder länger zurückliegen und weder
 abgehakt noch weggedrückt sind, erscheinen ab dem Folgetag als Karte über der
-Tagesliste: „Verpasst“, darunter „Einer ist durchgerutscht. Kein Drama.“ Je Supplement
-eine Zeile mit Wochentag, Datum und Uhrzeit des ältesten offenen Termins, dazu zwei
+Tagesliste: „Verpasst“, darunter die Zahl der nicht abgehakten Einnahmen. Je Supplement
+eine Zeile mit Wochentag, Datum und Uhrzeit des jüngsten offenen Termins, dazu zwei
 Knöpfe:
 
 - Nachholen — trägt den jüngsten verpassten Termin als genommen nach; ältere offene
-  Termine desselben Supplements gelten damit als erledigt
-- Egal — drückt alle offenen Termine dieses Supplements weg
+  Termine desselben Supplements gelten damit als erledigt. Bei Intervalleinnahmen fragt
+  die App vorher, ob das Intervall angepasst werden soll (siehe unten).
+- Auslassen — markiert alle offenen Termine dieses Supplements als ausgelassen
 
 Beides ist rückgängig zu machen. Die Karte erscheint nur in der Tagesansicht und nur am
 heutigen Datum; der Rückblick reicht 30 Tage.
 
 Tägliche Einnahmen bekommen stattdessen nur einen Hinweis am heutigen Eintrag:
-„gestern nix“. Kein Knopf, keine Aktion — er verschwindet von selbst.
+„gestern nicht abgehakt“. Kein Knopf, keine Aktion — er verschwindet von selbst.
 
 Einträge merken sich ihr Anlagedatum. Eine frische Installation oder ein neu angelegtes
 Supplement zeigt deshalb keine Nachzügler aus der Zeit davor. Für Einträge aus der Zeit
 vor diesem Feld wird das Datum aus dem ersten Tag des Verlaufs abgeleitet und einmalig
 festgeschrieben.
 
-## Rhythmus nach dem Nachtragen
+## Intervall nach dem Nachholen
 
-Unter Einstellungen › Nachzügler steht zur Wahl, was beim Nachtragen einer
-Intervalleinnahme mit dem Takt passiert:
+Beim Nachholen einer Intervalleinnahme erscheint die Rückfrage „Intervall anpassen?“,
+darunter der nächste Termin mit und ohne Anpassung:
 
-- Ab heute (Vorgabe) — der Rhythmus zählt vom Tag des Nachtragens weiter, damit der
-  nächste Abstand nicht kürzer wird. Wer D3 alle fünf Tage nimmt und zwei Tage zu spät
-  dran ist, hat danach wieder fünf volle Tage bis zum nächsten Mal.
-- Wie geplant — der ursprüngliche Takt bleibt stehen.
+- Anpassen — die Einnahme wird auf heute gebucht, der Rhythmus zählt ab heute neu. Wer D3
+  alle fünf Tage nimmt und zwei Tage zu spät dran ist, hat danach wieder fünf volle Tage
+  bis zum nächsten Mal.
+- Nicht anpassen — die Einnahme zählt für den verpassten Termin, der ursprüngliche Takt
+  bleibt stehen.
+
+Escape oder ein Tipp neben das Fenster bricht ab, ohne etwas einzutragen. Würde die
+Anpassung am nächsten Termin nichts ändern, entfällt die Frage. Wochentagseinnahmen
+werden ohne Rückfrage nachgetragen.
 
 Technisch wird der Anker nicht überschrieben, sondern eine Verschiebung mit Datum
 gespeichert. Tage vor der Verschiebung rechnen weiter mit dem alten Anker, der Verlauf
-bleibt also stimmig. Wochentagseinnahmen sind davon nicht betroffen.
+bleibt also stimmig. Ein im Editor geändertes Startdatum ersetzt Anker und
+Verschiebungen.
 
 ## Absichtlich nicht enthalten
 
